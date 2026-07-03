@@ -1,0 +1,64 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+.env
+
+# SQLite databases
+*.sqlite3
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Node.js (if using npx for MCP Inspector)
+node_modules/
+package-lock.json
+
+# Project specific
+data/supplier_profiles/
+data/rfq_templates/
+# Note: Ensure you want to ignore the data directory. If data/sourcewise.db 
+# is meant to be committed, you may need to force add it, or remove *.db from ignores.

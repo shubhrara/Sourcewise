@@ -1,1 +1,6 @@
+# The required libraries for the SourceWise AI database layer 
+# (sqlite3 and pathlib) are part of the Python Standard Library.
+# No external dependencies are required to run the init_db.py script.
 
+# Official Python MCP SDK
+mcp>=1.2.0

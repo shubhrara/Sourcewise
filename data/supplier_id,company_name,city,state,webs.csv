@@ -1,0 +1,61 @@
+supplier_id,company_name,city,state,website,email,phone,years_in_business,rating
+1,Apex Merchandising,Mumbai,Maharashtra,https://www.apexmerchandising.in,sales@apexmerchandising.in,+91 9878968550,3,4.6
+2,Global Gifting Solutions,Pune,Maharashtra,https://www.globalgiftingsolutions.in,sales@globalgiftingsolutions.in,+91 9872516227,21,4.2
+3,Shreeji Corporate Gifts,Ahmedabad,Gujarat,https://www.shreejicorporategifts.in,sales@shreejicorporategifts.in,+91 9879840438,8,4.3
+4,Surat Exim Traders,Surat,Gujarat,https://www.surateximtraders.in,sales@surateximtraders.in,+91 9861629377,18,3.6
+5,Namma Eco Products,Bengaluru,Karnataka,https://www.nammaecoproducts.in,sales@nammaecoproducts.in,+91 9857772119,22,3.7
+6,Mysuru Heritage Crafts,Mysuru,Karnataka,https://www.mysuruheritagecrafts.in,sales@mysuruheritagecrafts.in,+91 9876202694,24,3.9
+7,Capital Promo Items,New Delhi,Delhi,https://www.capitalpromoitems.in,sales@capitalpromoitems.in,+91 9881106423,11,4.2
+8,Delhi Bag House,New Delhi,Delhi,https://www.delhibaghouse.in,sales@delhibaghouse.in,+91 9817107646,13,4.1
+9,Chennai Corporate Merch,Chennai,Tamil Nadu,https://www.chennaicorporatemerch.in,sales@chennaicorporatemerch.in,+91 9875213338,20,3.5
+10,Coimbatore Steel Works,Coimbatore,Tamil Nadu,https://www.coimbatoresteelworks.in,sales@coimbatoresteelworks.in,+91 9858154072,9,4.2
+11,Maharastra Printing & Promo,Nagpur,Maharashtra,https://www.maharastraprintingpromo.in,sales@maharastraprintingpromo.in,+91 9896593230,23,4.7
+12,Gujarat Green Packaging,Vadodara,Gujarat,https://www.gujaratgreenpackaging.in,sales@gujaratgreenpackaging.in,+91 9878122712,14,4.6
+13,Bengaluru Bottlers,Bengaluru,Karnataka,https://www.bengalurubottlers.in,sales@bengalurubottlers.in,+91 9836421203,4,4.6
+14,NCR Customized Goods,Gurgaon,Delhi,https://www.ncrcustomizedgoods.in,sales@ncrcustomizedgoods.in,+91 9878279883,19,4.0
+15,Madurai Textiles & Bags,Madurai,Tamil Nadu,https://www.maduraitextilesbags.in,sales@maduraitextilesbags.in,+91 9886856686,26,3.5
+16,GreenWrap Goods,Chennai,Tamil Nadu,https://www.greenwrapgoods.in,sales@greenwrapgoods.in,+91 9899224628,2,4.2
+17,Shreeji Studios,Delhi,Delhi,https://www.shreejistudios.in,sales@shreejistudios.in,+91 9863849872,9,4.8
+18,BrandHive Items,Coimbatore,Tamil Nadu,https://www.brandhiveitems.in,sales@brandhiveitems.in,+91 9868835424,9,3.1
+19,Zenith Packaging,Gurgaon,Haryana,https://www.zenithpackaging.in,sales@zenithpackaging.in,+91 9860075331,28,4.9
+20,Madurai Textiles Products,Noida,Uttar Pradesh,https://www.maduraitextilesproducts.in,sales@maduraitextilesproducts.in,+91 9885533594,28,4.8
+21,Madurai Textiles Industries,Noida,Uttar Pradesh,https://www.maduraitextilesindustries.in,sales@maduraitextilesindustries.in,+91 9840780671,28,4.6
+22,Aura Studios,Noida,Uttar Pradesh,https://www.aurastudios.in,sales@aurastudios.in,+91 9854521607,3,4.2
+23,BrandHive Crafts,Kochi,Kerala,https://www.brandhivecrafts.in,sales@brandhivecrafts.in,+91 9888661276,14,4.3
+24,Premium Enterprises,Gurgaon,Haryana,https://www.premiumenterprises.in,sales@premiumenterprises.in,+91 9855340427,9,4.9
+25,Evergreen Enterprises,Jaipur,Rajasthan,https://www.evergreenenterprises.in,sales@evergreenenterprises.in,+91 9888385312,21,4.1
+26,Premium Solutions,Jaipur,Rajasthan,https://www.premiumsolutions.in,sales@premiumsolutions.in,+91 9812755946,8,4.9
+27,Shreeji Crafts,Kochi,Kerala,https://www.shreejicrafts.in,sales@shreejicrafts.in,+91 9879957928,6,4.4
+28,Madurai Textiles Traders,Mumbai,Maharashtra,https://www.maduraitextilestraders.in,sales@maduraitextilestraders.in,+91 9841564546,13,4.0
+29,Bulk Industries,Kochi,Kerala,https://www.bulkindustries.in,sales@bulkindustries.in,+91 9826882962,28,4.4
+30,Maharastra Printing Solutions,Mysuru,Karnataka,https://www.maharastraprintingsolutions.in,sales@maharastraprintingsolutions.in,+91 9872381775,17,4.8
+31,PackNova Items,Nashik,Maharashtra,https://www.packnovaitems.in,sales@packnovaitems.in,+91 9831606881,30,4.1
+32,Budget India,Jaipur,Rajasthan,https://www.budgetindia.in,sales@budgetindia.in,+91 9850342626,11,4.5
+33,Evergreen Crafts,Noida,Uttar Pradesh,https://www.evergreencrafts.in,sales@evergreencrafts.in,+91 9823014218,28,4.4
+34,Luxe India,Hubli,Karnataka,https://www.luxeindia.in,sales@luxeindia.in,+91 9889999005,14,4.2
+35,ProActive Goods,Noida,Uttar Pradesh,https://www.proactivegoods.in,sales@proactivegoods.in,+91 9815518243,16,4.1
+36,Pinnacle Traders,Hubli,Karnataka,https://www.pinnacletraders.in,sales@pinnacletraders.in,+91 9897967505,4,4.3
+37,Global Gifting India,Nagpur,Maharashtra,https://www.globalgiftingindia.in,sales@globalgiftingindia.in,+91 9890124286,19,4.4
+38,SteelSphere Traders,Noida,Uttar Pradesh,https://www.steelspheretraders.in,sales@steelspheretraders.in,+91 9845369409,23,4.3
+39,Shreeji Manufacturing,Delhi,Delhi,https://www.shreejimanufacturing.in,sales@shreejimanufacturing.in,+91 9843295172,28,4.8
+40,Stellar Corp,Gurgaon,Haryana,https://www.stellarcorp.in,sales@stellarcorp.in,+91 9867713280,23,4.5
+41,Stellar Packaging,Vadodara,Gujarat,https://www.stellarpackaging.in,sales@stellarpackaging.in,+91 9869518467,24,4.5
+42,Premium Makers,Jaipur,Rajasthan,https://www.premiummakers.in,sales@premiummakers.in,+91 9849627856,9,4.1
+43,Supreme Enterprises,Hyderabad,Telangana,https://www.supremeenterprises.in,sales@supremeenterprises.in,+91 9871417045,26,4.3
+44,Bulk Bag House,Noida,Uttar Pradesh,https://www.bulkbaghouse.in,sales@bulkbaghouse.in,+91 9860637813,3,4.3
+45,Dynamic Items,Jaipur,Rajasthan,https://www.dynamicitems.in,sales@dynamicitems.in,+91 9844748260,24,4.5
+46,Pinnacle Packaging,Indore,Madhya Pradesh,https://www.pinnaclepackaging.in,sales@pinnaclepackaging.in,+91 9827576260,8,4.5
+47,Shreeji Products,Delhi,Delhi,https://www.shreejiproducts.in,sales@shreejiproducts.in,+91 9888772290,27,4.2
+48,Dynamic Makers,Indore,Madhya Pradesh,https://www.dynamicmakers.in,sales@dynamicmakers.in,+91 9825723922,23,4.9
+49,Aura Solutions,Hyderabad,Telangana,https://www.aurasolutions.in,sales@aurasolutions.in,+91 9849209865,6,4.0
+50,Supreme Goods,Madurai,Tamil Nadu,https://www.supremegoods.in,sales@supremegoods.in,+91 9856291918,8,4.6
+51,Namma Eco Works,Gurgaon,Haryana,https://www.nammaecoworks.in,sales@nammaecoworks.in,+91 9839004661,2,4.6
+52,NCR Customized Packaging,Gurgaon,Haryana,https://www.ncrcustomizedpackaging.in,sales@ncrcustomizedpackaging.in,+91 9837923121,15,4.6
+53,Capital Promo Works,Ahmedabad,Gujarat,https://www.capitalpromoworks.in,sales@capitalpromoworks.in,+91 9837919407,23,3.2
+54,Stellar Industries,Coimbatore,Tamil Nadu,https://www.stellarindustries.in,sales@stellarindustries.in,+91 9847817125,28,4.2
+55,Apex Bag House,Mumbai,Maharashtra,https://www.apexbaghouse.in,sales@apexbaghouse.in,+91 9880674479,25,4.0
+56,Namma Eco Gifts,Mysuru,Karnataka,https://www.nammaecogifts.in,sales@nammaecogifts.in,+91 9834583309,8,3.1
+57,Budget Industries,Noida,Uttar Pradesh,https://www.budgetindustries.in,sales@budgetindustries.in,+91 9878238398,24,4.1
+58,Zenith Enterprises,Kochi,Kerala,https://www.zenithenterprises.in,sales@zenithenterprises.in,+91 9862369388,2,4.2
+59,Supreme Corp,Chennai,Tamil Nadu,https://www.supremecorp.in,sales@supremecorp.in,+91 9822005494,23,4.1
+60,Evergreen Packaging,Surat,Gujarat,https://www.evergreenpackaging.in,sales@evergreenpackaging.in,+91 9848396418,9,4.6
