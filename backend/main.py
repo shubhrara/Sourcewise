@@ -1,0 +1,142 @@
+import sys
+import os
+import json
+import uuid
+import logging
+from pathlib import Path
+from typing import Any, Optional
+from pydantic import BaseModel
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+# Add project root to python path
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
+# Setup logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("sourcewise-backend")
+
+# Import agents and ADK elements
+from google.genai import types
+from google.adk import Runner
+from google.adk.sessions import InMemorySessionService
+from google.adk.artifacts import InMemoryArtifactService
+
+from agents.orchestrator_agent import orchestrator_agent
+from agents.supplier_agent import run_combined_supplier_evaluation
+
+app = FastAPI(
+    title="SourceWise AI Analyst Backend API",
+    description="FastAPI REST adapter for SourceWise AI Procurement Specialist Agents",
+    version="2.0"
+)
+
+# Enable CORS for the frontend development server
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Allow all origins for dev simplicity, can be restricted to specific localhost ports
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Initialize ADK Services globally
+session_service = InMemorySessionService()
+artifact_service = InMemoryArtifactService()
+
+class SupplierEvaluationRequest(BaseModel):
+    supplier_data: dict[str, Any]
+    instructions: Optional[str] = None
+
+@app.post("/api/supplier-evaluation")
+async def evaluate_supplier(request: SupplierEvaluationRequest):
+    supplier_data = request.supplier_data
+    instructions = request.instructions or ""
+    
+    # 1. Clean supplier data key names (e.g. ensuring they match the skill inputs)
+    # The skill expects fields like on_time_delivery_pct, defect_rate_pct, credit_rating, etc.
+    # Check if manual forms send camelCase and convert if necessary
+    
+    session_id = f"eval-{uuid.uuid4()}"
+    logger.info(f"Starting Supplier Evaluation session: {session_id}")
+    
+    # Formulate query prompt for ADK orchestrator
+    prompt = (
+        f"Please perform a combined supplier evaluation on the provided supplier data. "
+        f"Instructions: {instructions if instructions else 'Evaluate capabilities and quality.'}\n\n"
+        f"Supplier Data:\n{json.dumps(supplier_data)}"
+    )
+    
+    tool_result: Optional[dict[str, Any]] = None
+    
+    # Attempt to call the orchestrator agent via ADK Runner
+    try:
+        # Create session
+        await session_service.create_session(
+            app_name="SourceWise",
+            user_id="api-user",
+            session_id=session_id
+        )
+        
+        runner = Runner(
+            app_name="SourceWise",
+            agent=orchestrator_agent,
+            session_service=session_service,
+            artifact_service=artifact_service
+        )
+        
+        user_message = types.Content(
+            role="user",
+            parts=[types.Part.from_text(text=prompt)]
+        )
+        
+        logger.info("Executing orchestrator_agent via ADK Runner...")
+        async for event in runner.run_async(
+            user_id="api-user",
+            session_id=session_id,
+            new_message=user_message
+        ):
+            # Check if event has function responses (from tool execution)
+            if hasattr(event, "get_function_responses"):
+                responses = event.get_function_responses()
+                for r in responses:
+                    logger.info(f"Captured tool response: {r.name}")
+                    if r.name == "run_combined_supplier_evaluation":
+                        tool_result = r.response
+                        break
+            
+            # If the event itself contains error code, raise it
+            if hasattr(event, "error_code") and event.error_code:
+                raise RuntimeError(f"ADK Execution Error: {event.error_message}")
+                
+    except Exception as e:
+        logger.warning(f"ADK Orchestrator run failed or bypassed. Error: {e}")
+        logger.info("Falling back to direct Python skill call...")
+        tool_result = None
+        
+    # If orchestrator failed or did not return the tool result, execute the fallback direct tool call
+    if not tool_result:
+        try:
+            logger.info("Running deterministic run_combined_supplier_evaluation fallback...")
+            # We call the combined supplier evaluation directly on the payload
+            tool_result = run_combined_supplier_evaluation(
+                supplier_data=supplier_data,
+                category="general_commodities"
+            )
+            logger.info("Direct Python skill evaluation completed successfully.")
+        except Exception as e:
+            logger.error(f"Fallback execution failed: {e}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"Supplier evaluation failed in both Orchestrator and Fallback mode: {str(e)}"
+            )
+            
+    return tool_result
+
+if __name__ == "__main__":
+    import uvicorn
+    # Start the server on port 8000
+    uvicorn.run(app, host="0.0.0.0", port=8000)
