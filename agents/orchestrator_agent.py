@@ -29,11 +29,21 @@ _PROMPT_PATH: Path = _PROJECT_ROOT / "prompts" / "agents" / "orchestrator_prompt
 
 _instruction: str = load_prompt(_PROMPT_PATH)
 
+# Configure sub-agents for orchestrated context passing and routing
+supplier_agent.output_key = "supplier_agent_output"
+rfq_agent.output_key = "rfq_agent_output"
+risk_agent.output_key = "risk_agent_output"
+negotiation_agent.output_key = "negotiation_agent_output"
+recommendation_agent.output_key = "recommendation_agent_output"
+
+for _sub in (supplier_agent, rfq_agent, risk_agent, negotiation_agent, recommendation_agent):
+    _sub.disallow_transfer_to_peers = True
+
 orchestrator_agent = LlmAgent(
     name="SourceWise_Orchestrator",
     description=(
         "Root Orchestrator Agent for SourceWise AI Procurement Analyst. "
-        "Routes user requests to specialist procurement agents."
+        "Coordinates specialist procurement sub-agents for single-agent and multi-agent workflows."
     ),
     model="gemini-2.5-flash",
     instruction=_instruction,
@@ -45,3 +55,4 @@ orchestrator_agent = LlmAgent(
         recommendation_agent,
     ],
 )
+

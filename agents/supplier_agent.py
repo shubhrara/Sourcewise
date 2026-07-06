@@ -8,12 +8,27 @@ Handles supplier profiling, capability evaluation, comparison, and scoring.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
+
 from google.adk.agents import LlmAgent
 from utils.prompt_loader import load_prompt
 from utils.skill_loader import (
     build_skill_catalog,
     read_skill_instruction as _read_instruction,
     read_skill_reference as _read_reference,
+)
+
+# Skill script imports — profile skill
+from skills.supplier_profile_skill.scripts.generate_profile import (
+    normalize_supplier_data,
+    generate_supplier_profile,
+)
+
+# Skill script imports — scoring skill
+from skills.supplier_scoring_skill.scripts.weighted_score import (
+    ScorecardInput,
+    compute_weighted_scorecard,
+    compare_and_rank_suppliers,
 )
 
 # Project path definitions
@@ -67,6 +82,177 @@ def read_skill_reference(skill_name: str, reference_filename: str) -> str:
     return _read_reference(skill_name, reference_filename, _SKILLS_DIR)
 
 
+# ---------------------------------------------------------------------------
+# Skill execution wrappers — supplier_profile_skill
+# ---------------------------------------------------------------------------
+
+def run_supplier_profile(supplier_data: dict[str, Any]) -> dict[str, Any]:
+    """Generate a comprehensive supplier profile from raw supplier data.
+
+    Normalizes raw supplier data, computes delivery/quality/capacity/financial/
+    compliance dimension scores, a weighted composite score, risk flags, and a
+    procurement recommendation tier.
+
+    Args:
+        supplier_data: Raw supplier data dictionary containing fields such as
+            supplier_id, supplier_name, on_time_delivery_pct, defect_rate_pct,
+            current_utilisation_pct, credit_rating, years_in_business,
+            annual_revenue_usd, certifications, regulatory_violations_last_3y,
+            export_control_compliant, etc.
+
+    Returns:
+        A dictionary containing scores, labels, reasons, benchmarks, risk flags,
+        recommendation tier, data completeness, and confidence level.
+    """
+    normalized = normalize_supplier_data(supplier_data)
+    profile = generate_supplier_profile(normalized)
+    return profile.to_dict()
+
+
+# ---------------------------------------------------------------------------
+# Skill execution wrappers — supplier_scoring_skill
+# ---------------------------------------------------------------------------
+
+def run_supplier_scoring(
+    supplier_data: dict[str, Any],
+    category: str = "general_commodities",
+    custom_weights: dict[str, float] | None = None,
+    custom_benchmarks: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    """Compute a weighted scorecard for a single supplier.
+
+    Applies category-specific or custom weights, normalizes dimension scores,
+    computes a composite score, and determines a recommendation tier.
+
+    Args:
+        supplier_data: Dictionary with keys: supplier_id, supplier_name,
+            scores (dict of dimension name to score 0-100), and optionally
+            confidence_pct (0-100) and raw_metrics (dict).
+        category: Procurement category for weight selection. One of:
+            direct_materials, logistics_services, software_it,
+            critical_components, general_commodities.
+        custom_weights: Optional dict of dimension weights (must sum to 1.0).
+        custom_benchmarks: Optional dict of benchmark targets per dimension.
+
+    Returns:
+        A dictionary containing dimension scores, composite score, overall label,
+        recommendation tier, strengths, and weaknesses.
+    """
+    scorecard_input = ScorecardInput(
+        supplier_id=supplier_data.get("supplier_id", ""),
+        supplier_name=supplier_data.get("supplier_name", ""),
+        scores=supplier_data.get("scores", {}),
+        confidence_pct=supplier_data.get("confidence_pct", 100.0),
+        raw_metrics=supplier_data.get("raw_metrics", {}),
+    )
+    scorecard = compute_weighted_scorecard(
+        scorecard_input, category, custom_weights, custom_benchmarks
+    )
+    return scorecard.to_dict()
+
+
+def run_supplier_comparison(
+    suppliers: list[dict[str, Any]],
+    category: str = "general_commodities",
+    custom_weights: dict[str, float] | None = None,
+    custom_benchmarks: dict[str, float] | None = None,
+    tie_breaker_dimensions: list[str] | None = None,
+) -> dict[str, Any]:
+    """Compare and rank multiple suppliers using weighted scorecards.
+
+    Computes scorecards for all suppliers, applies tie-breaking rules, ranks
+    them, and produces a comparison matrix.
+
+    Args:
+        suppliers: List of supplier data dicts, each with keys: supplier_id,
+            supplier_name, scores (dict of dimension -> score 0-100), and
+            optionally confidence_pct and raw_metrics.
+        category: Procurement category for weight selection.
+        custom_weights: Optional custom dimension weights.
+        custom_benchmarks: Optional custom benchmark targets.
+        tie_breaker_dimensions: Optional ordered list of dimensions for
+            resolving tied composite scores.
+
+    Returns:
+        A dictionary containing ranked scorecards, rankings list, comparison
+        matrix, and tie-breaker details.
+    """
+    supplier_inputs = [
+        ScorecardInput(
+            supplier_id=s.get("supplier_id", ""),
+            supplier_name=s.get("supplier_name", ""),
+            scores=s.get("scores", {}),
+            confidence_pct=s.get("confidence_pct", 100.0),
+            raw_metrics=s.get("raw_metrics", {}),
+        )
+        for s in suppliers
+    ]
+    report = compare_and_rank_suppliers(
+        supplier_inputs, category, custom_weights, custom_benchmarks,
+        tie_breaker_dimensions,
+    )
+    return report.to_dict()
+
+
+# ---------------------------------------------------------------------------
+# Combined evaluation wrapper
+# ---------------------------------------------------------------------------
+
+def run_combined_supplier_evaluation(
+    supplier_data: dict[str, Any],
+    category: str = "general_commodities",
+    custom_weights: dict[str, float] | None = None,
+    custom_benchmarks: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    """Run both supplier profile and scoring analysis, returning combined results.
+
+    This convenience tool invokes both the supplier_profile_skill and the
+    supplier_scoring_skill for a single supplier and merges the outputs.
+
+    Args:
+        supplier_data: Raw supplier data dictionary. Must contain supplier_id
+            and supplier_name. For the profile skill, include fields like
+            on_time_delivery_pct, defect_rate_pct, etc. For the scoring skill,
+            include a 'scores' key with dimension scores.
+        category: Procurement category for scoring weight selection.
+        custom_weights: Optional custom dimension weights for scoring.
+        custom_benchmarks: Optional custom benchmark targets for scoring.
+
+    Returns:
+        A dictionary with 'profile' and 'scorecard' keys containing the
+        respective skill outputs.
+    """
+    # Run profile skill
+    normalized = normalize_supplier_data(supplier_data)
+    profile = generate_supplier_profile(normalized)
+
+    # Build scoring input from profile scores if 'scores' not explicitly provided
+    scores_input = supplier_data.get("scores")
+    if not scores_input:
+        scores_input = {
+            "delivery": profile.delivery.score,
+            "quality": profile.quality.score,
+            "capacity": profile.capacity.score,
+            "financial": profile.financial.score,
+            "compliance": profile.compliance.score,
+        }
+
+    scorecard_input = ScorecardInput(
+        supplier_id=supplier_data.get("supplier_id", normalized.supplier_id),
+        supplier_name=supplier_data.get("supplier_name", normalized.supplier_name),
+        scores=scores_input,
+        confidence_pct=profile.data_completeness_pct,
+    )
+    scorecard = compute_weighted_scorecard(
+        scorecard_input, category, custom_weights, custom_benchmarks
+    )
+
+    return {
+        "profile": profile.to_dict(),
+        "scorecard": scorecard.to_dict(),
+    }
+
+
 # 5. Instantiate Supplier Agent
 supplier_agent = LlmAgent(
     name="Supplier_Agent",
@@ -76,6 +262,9 @@ supplier_agent = LlmAgent(
     tools=[
         read_skill_instruction,
         read_skill_reference,
+        run_supplier_profile,
+        run_supplier_scoring,
+        run_supplier_comparison,
+        run_combined_supplier_evaluation,
     ],
 )
-

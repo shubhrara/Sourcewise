@@ -1,0 +1,202 @@
+[
+    {
+        "rfq_id": "RFQ-001",
+        "category": "Electronics",
+        "product_description": "Sourcing request for product matching Electronics standards.",
+        "technical_requirements": "Compliance with specifications sheet ver 2.1.",
+        "quantity": 5000,
+        "delivery_deadline": "2026-09-04",
+        "delivery_location": "Central Warehouse",
+        "budget_range": "$375538 USD",
+        "target_unit_price": 85.0,
+        "target_lead_time_days": 30,
+        "target_payment_terms_days": 30,
+        "required_incoterms": "DDP",
+        "required_certifications": [
+            "ISO 9001"
+        ],
+        "commercial_requirements": "Includes transit insurance.",
+        "evaluation_criteria": "TCO: 50%, Quality: 30%, Delivery: 20%",
+        "payment_terms": "Net 60"
+    },
+    {
+        "rfq_id": "RFQ-002",
+        "category": "Mechanical Components",
+        "product_description": "Sourcing request for product matching Mechanical Components standards.",
+        "technical_requirements": "Compliance with specifications sheet ver 2.1.",
+        "quantity": 5000,
+        "delivery_deadline": "2026-09-04",
+        "delivery_location": "Central Warehouse",
+        "budget_range": "$358614 USD",
+        "target_unit_price": 107.0,
+        "target_lead_time_days": 30,
+        "target_payment_terms_days": 90,
+        "required_incoterms": "DDP",
+        "required_certifications": [
+            "ISO 9001"
+        ],
+        "commercial_requirements": "Includes transit insurance.",
+        "evaluation_criteria": "TCO: 50%, Quality: 30%, Delivery: 20%",
+        "payment_terms": "Net 60"
+    },
+    {
+        "rfq_id": "RFQ-003",
+        "category": "Packaging",
+        "product_description": "Sourcing request for product matching Packaging standards.",
+        "technical_requirements": "Compliance with specifications sheet ver 2.1.",
+        "quantity": 25000,
+        "delivery_deadline": "2026-09-04",
+        "delivery_location": "Central Warehouse",
+        "budget_range": "$308375 USD",
+        "target_unit_price": 87.0,
+        "target_lead_time_days": 21,
+        "target_payment_terms_days": 90,
+        "required_incoterms": "DDP",
+        "required_certifications": [
+            "ISO 9001"
+        ],
+        "commercial_requirements": "Includes transit insurance.",
+        "evaluation_criteria": "TCO: 50%, Quality: 30%, Delivery: 20%",
+        "payment_terms": "Net 60"
+    },
+    {
+        "rfq_id": "RFQ-004",
+        "category": "Logistics",
+        "product_description": "Sourcing request for product matching Logistics standards.",
+        "technical_requirements": "Compliance with specifications sheet ver 2.1.",
+        "quantity": 5000,
+        "delivery_deadline": "2026-09-04",
+        "delivery_location": "Central Warehouse",
+        "budget_range": "$160425 USD",
+        "target_unit_price": 63.0,
+        "target_lead_time_days": 21,
+        "target_payment_terms_days": 90,
+        "required_incoterms": "EXW",
+        "required_certifications": [
+            "ISO 9001"
+        ],
+        "commercial_requirements": "Includes transit insurance.",
+        "evaluation_criteria": "TCO: 50%, Quality: 30%, Delivery: 20%",
+        "payment_terms": "Net 60"
+    },
+    {
+        "rfq_id": "RFQ-005",
+        "category": "Industrial Equipment",
+        "product_description": "Sourcing request for product matching Industrial Equipment standards.",
+        "technical_requirements": "Compliance with specifications sheet ver 2.1.",
+        "quantity": 25000,
+        "delivery_deadline": "2026-09-04",
+        "delivery_location": "Central Warehouse",
+        "budget_range": "$178951 USD",
+        "target_unit_price": 129.0,
+        "target_lead_time_days": 21,
+        "target_payment_terms_days": 60,
+        "required_incoterms": "EXW",
+        "required_certifications": [
+            "ISO 9001"
+        ],
+        "commercial_requirements": "Includes transit insurance.",
+        "evaluation_criteria": "TCO: 50%, Quality: 30%, Delivery: 20%",
+        "payment_terms": "Net 60"
+    },
+    {
+        "rfq_id": "RFQ-006",
+        "category": "Raw Materials",
+        "product_description": "Sourcing request for product matching Raw Materials standards.",
+        "technical_requirements": "Compliance with specifications sheet ver 2.1.",
+        "quantity": 1000,
+        "delivery_deadline": "2026-09-04",
+        "delivery_location": "Central Warehouse",
+        "budget_range": "$278002 USD",
+        "target_unit_price": 131.0,
+        "target_lead_time_days": 30,
+        "target_payment_terms_days": 30,
+        "required_incoterms": "EXW",
+        "required_certifications": [
+            "ISO 9001"
+        ],
+        "commercial_requirements": "Includes transit insurance.",
+        "evaluation_criteria": "TCO: 50%, Quality: 30%, Delivery: 20%",
+        "payment_terms": "Net 60"
+    },
+    {
+        "rfq_id": "RFQ-007",
+        "category": "Electronics",
+        "product_description": "Sourcing request for product matching Electronics standards.",
+        "technical_requirements": "Compliance with specifications sheet ver 2.1.",
+        "quantity": 1000,
+        "delivery_deadline": "2026-09-04",
+        "delivery_location": "Central Warehouse",
+        "budget_range": "$158785 USD",
+        "target_unit_price": 141.0,
+        "target_lead_time_days": 30,
+        "target_payment_terms_days": 90,
+        "required_incoterms": "EXW",
+        "required_certifications": [
+            "ISO 9001"
+        ],
+        "commercial_requirements": "Includes transit insurance.",
+        "evaluation_criteria": "TCO: 50%, Quality: 30%, Delivery: 20%",
+        "payment_terms": "Net 60"
+    },
+    {
+        "rfq_id": "RFQ-008",
+        "category": "Mechanical Components",
+        "product_description": "Sourcing request for product matching Mechanical Components standards.",
+        "technical_requirements": "Compliance with specifications sheet ver 2.1.",
+        "quantity": 5000,
+        "delivery_deadline": "2026-09-04",
+        "delivery_location": "Central Warehouse",
+        "budget_range": "$58961 USD",
+        "target_unit_price": 70.0,
+        "target_lead_time_days": 30,
+        "target_payment_terms_days": 60,
+        "required_incoterms": "DDP",
+        "required_certifications": [
+            "ISO 9001"
+        ],
+        "commercial_requirements": "Includes transit insurance.",
+        "evaluation_criteria": "TCO: 50%, Quality: 30%, Delivery: 20%",
+        "payment_terms": "Net 60"
+    },
+    {
+        "rfq_id": "RFQ-009",
+        "category": "Packaging",
+        "product_description": "Sourcing request for product matching Packaging standards.",
+        "technical_requirements": "Compliance with specifications sheet ver 2.1.",
+        "quantity": 1000,
+        "delivery_deadline": "2026-09-04",
+        "delivery_location": "Central Warehouse",
+        "budget_range": "$87255 USD",
+        "target_unit_price": 16.0,
+        "target_lead_time_days": 14,
+        "target_payment_terms_days": 30,
+        "required_incoterms": "FOB",
+        "required_certifications": [
+            "ISO 9001"
+        ],
+        "commercial_requirements": "Includes transit insurance.",
+        "evaluation_criteria": "TCO: 50%, Quality: 30%, Delivery: 20%",
+        "payment_terms": "Net 60"
+    },
+    {
+        "rfq_id": "RFQ-010",
+        "category": "Logistics",
+        "product_description": "Sourcing request for product matching Logistics standards.",
+        "technical_requirements": "Compliance with specifications sheet ver 2.1.",
+        "quantity": 25000,
+        "delivery_deadline": "2026-09-04",
+        "delivery_location": "Central Warehouse",
+        "budget_range": "$455507 USD",
+        "target_unit_price": 28.0,
+        "target_lead_time_days": 21,
+        "target_payment_terms_days": 60,
+        "required_incoterms": "EXW",
+        "required_certifications": [
+            "ISO 9001"
+        ],
+        "commercial_requirements": "Includes transit insurance.",
+        "evaluation_criteria": "TCO: 50%, Quality: 30%, Delivery: 20%",
+        "payment_terms": "Net 60"
+    }
+]

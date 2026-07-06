@@ -1,0 +1,2202 @@
+{
+    "SUP-001": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 98.7,
+            "defect_rate_pct": 0.52,
+            "avg_delay_days": 3.1,
+            "customer_complaints": 1,
+            "capacity_utilisation": 81.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 100.0,
+            "defect_rate_pct": 0.49,
+            "avg_delay_days": 4.9,
+            "customer_complaints": 1,
+            "capacity_utilisation": 80.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 100.0,
+            "defect_rate_pct": 0.02,
+            "avg_delay_days": 1.3,
+            "customer_complaints": 0,
+            "capacity_utilisation": 81.6,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 100.0,
+            "defect_rate_pct": 0.35,
+            "avg_delay_days": 2.5,
+            "customer_complaints": 1,
+            "capacity_utilisation": 73.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 98.2,
+            "defect_rate_pct": 0.22,
+            "avg_delay_days": 3.7,
+            "customer_complaints": 2,
+            "capacity_utilisation": 76.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 96.2,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 1.1,
+            "customer_complaints": 2,
+            "capacity_utilisation": 76.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 99.4,
+            "defect_rate_pct": 0.19,
+            "avg_delay_days": 2.9,
+            "customer_complaints": 2,
+            "capacity_utilisation": 76.0,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 96.2,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 1.1,
+            "customer_complaints": 1,
+            "capacity_utilisation": 74.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 100.0,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 2.8,
+            "customer_complaints": 2,
+            "capacity_utilisation": 82.5,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 99.0,
+            "defect_rate_pct": 0.28,
+            "avg_delay_days": 4.5,
+            "customer_complaints": 2,
+            "capacity_utilisation": 74.0,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 99.2,
+            "defect_rate_pct": 0.49,
+            "avg_delay_days": 2.1,
+            "customer_complaints": 2,
+            "capacity_utilisation": 76.7,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 98.2,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 2.5,
+            "customer_complaints": 2,
+            "capacity_utilisation": 76.7,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-002": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 90.4,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 4.9,
+            "customer_complaints": 1,
+            "capacity_utilisation": 80.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 93.9,
+            "defect_rate_pct": 0.12,
+            "avg_delay_days": 1.1,
+            "customer_complaints": 1,
+            "capacity_utilisation": 82.4,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 94.7,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 4.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 82.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 94.9,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 4.1,
+            "customer_complaints": 2,
+            "capacity_utilisation": 80.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 95.9,
+            "defect_rate_pct": 0.06,
+            "avg_delay_days": 4.2,
+            "customer_complaints": 0,
+            "capacity_utilisation": 86.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 90.8,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 4.2,
+            "customer_complaints": 2,
+            "capacity_utilisation": 83.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 91.6,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 2.7,
+            "customer_complaints": 0,
+            "capacity_utilisation": 87.5,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 92.7,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 3.4,
+            "customer_complaints": 1,
+            "capacity_utilisation": 85.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 94.4,
+            "defect_rate_pct": 0.43,
+            "avg_delay_days": 3.6,
+            "customer_complaints": 1,
+            "capacity_utilisation": 84.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 90.4,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 2.6,
+            "customer_complaints": 2,
+            "capacity_utilisation": 81.1,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 90.4,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 3.4,
+            "customer_complaints": 0,
+            "capacity_utilisation": 81.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 92.3,
+            "defect_rate_pct": 0.12,
+            "avg_delay_days": 2.2,
+            "customer_complaints": 2,
+            "capacity_utilisation": 86.1,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-003": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 73.8,
+            "defect_rate_pct": 1.11,
+            "avg_delay_days": 3.6,
+            "customer_complaints": 2,
+            "capacity_utilisation": 94.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 71.6,
+            "defect_rate_pct": 1.89,
+            "avg_delay_days": 2.7,
+            "customer_complaints": 1,
+            "capacity_utilisation": 91.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 70.9,
+            "defect_rate_pct": 1.31,
+            "avg_delay_days": 2.0,
+            "customer_complaints": 0,
+            "capacity_utilisation": 93.9,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 69.4,
+            "defect_rate_pct": 1.83,
+            "avg_delay_days": 1.4,
+            "customer_complaints": 0,
+            "capacity_utilisation": 94.4,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 73.9,
+            "defect_rate_pct": 1.56,
+            "avg_delay_days": 3.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 92.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 71.5,
+            "defect_rate_pct": 1.87,
+            "avg_delay_days": 4.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 95.7,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 74.8,
+            "defect_rate_pct": 1.6,
+            "avg_delay_days": 2.4,
+            "customer_complaints": 2,
+            "capacity_utilisation": 92.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 72.9,
+            "defect_rate_pct": 1.22,
+            "avg_delay_days": 1.4,
+            "customer_complaints": 2,
+            "capacity_utilisation": 90.7,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 72.4,
+            "defect_rate_pct": 1.81,
+            "avg_delay_days": 4.4,
+            "customer_complaints": 2,
+            "capacity_utilisation": 93.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 72.7,
+            "defect_rate_pct": 1.66,
+            "avg_delay_days": 3.8,
+            "customer_complaints": 0,
+            "capacity_utilisation": 88.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 74.5,
+            "defect_rate_pct": 1.35,
+            "avg_delay_days": 1.7,
+            "customer_complaints": 0,
+            "capacity_utilisation": 92.7,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 69.4,
+            "defect_rate_pct": 1.74,
+            "avg_delay_days": 4.9,
+            "customer_complaints": 0,
+            "capacity_utilisation": 94.5,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-004": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 78.8,
+            "defect_rate_pct": 3.15,
+            "avg_delay_days": 1.6,
+            "customer_complaints": 1,
+            "capacity_utilisation": 97.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 81.8,
+            "defect_rate_pct": 2.86,
+            "avg_delay_days": 4.0,
+            "customer_complaints": 0,
+            "capacity_utilisation": 96.7,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 79.2,
+            "defect_rate_pct": 3.12,
+            "avg_delay_days": 3.4,
+            "customer_complaints": 1,
+            "capacity_utilisation": 92.7,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 78.6,
+            "defect_rate_pct": 2.81,
+            "avg_delay_days": 3.7,
+            "customer_complaints": 2,
+            "capacity_utilisation": 94.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 76.8,
+            "defect_rate_pct": 3.1,
+            "avg_delay_days": 3.4,
+            "customer_complaints": 0,
+            "capacity_utilisation": 92.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 81.1,
+            "defect_rate_pct": 3.46,
+            "avg_delay_days": 2.2,
+            "customer_complaints": 0,
+            "capacity_utilisation": 90.1,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 77.6,
+            "defect_rate_pct": 3.08,
+            "avg_delay_days": 3.8,
+            "customer_complaints": 2,
+            "capacity_utilisation": 95.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 76.9,
+            "defect_rate_pct": 3.56,
+            "avg_delay_days": 1.2,
+            "customer_complaints": 0,
+            "capacity_utilisation": 94.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 81.7,
+            "defect_rate_pct": 3.28,
+            "avg_delay_days": 3.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 96.4,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 77.2,
+            "defect_rate_pct": 2.72,
+            "avg_delay_days": 2.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 94.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 77.0,
+            "defect_rate_pct": 3.54,
+            "avg_delay_days": 2.0,
+            "customer_complaints": 2,
+            "capacity_utilisation": 94.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 78.9,
+            "defect_rate_pct": 3.01,
+            "avg_delay_days": 2.4,
+            "customer_complaints": 1,
+            "capacity_utilisation": 97.8,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-005": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 90.1,
+            "defect_rate_pct": 0.61,
+            "avg_delay_days": 3.0,
+            "customer_complaints": 1,
+            "capacity_utilisation": 38.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 88.4,
+            "defect_rate_pct": 0.65,
+            "avg_delay_days": 1.8,
+            "customer_complaints": 2,
+            "capacity_utilisation": 36.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 88.1,
+            "defect_rate_pct": 1.27,
+            "avg_delay_days": 3.0,
+            "customer_complaints": 2,
+            "capacity_utilisation": 42.6,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 91.1,
+            "defect_rate_pct": 1.38,
+            "avg_delay_days": 3.6,
+            "customer_complaints": 2,
+            "capacity_utilisation": 38.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 87.9,
+            "defect_rate_pct": 0.57,
+            "avg_delay_days": 2.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 43.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 89.1,
+            "defect_rate_pct": 0.57,
+            "avg_delay_days": 2.8,
+            "customer_complaints": 0,
+            "capacity_utilisation": 35.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 87.5,
+            "defect_rate_pct": 1.36,
+            "avg_delay_days": 4.4,
+            "customer_complaints": 2,
+            "capacity_utilisation": 40.9,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 89.8,
+            "defect_rate_pct": 1.05,
+            "avg_delay_days": 4.2,
+            "customer_complaints": 0,
+            "capacity_utilisation": 39.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 88.9,
+            "defect_rate_pct": 0.98,
+            "avg_delay_days": 1.6,
+            "customer_complaints": 0,
+            "capacity_utilisation": 39.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 92.9,
+            "defect_rate_pct": 0.58,
+            "avg_delay_days": 3.6,
+            "customer_complaints": 0,
+            "capacity_utilisation": 37.5,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 92.9,
+            "defect_rate_pct": 1.02,
+            "avg_delay_days": 3.4,
+            "customer_complaints": 1,
+            "capacity_utilisation": 38.7,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 89.3,
+            "defect_rate_pct": 1.27,
+            "avg_delay_days": 3.7,
+            "customer_complaints": 0,
+            "capacity_utilisation": 42.9,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-006": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 84.3,
+            "defect_rate_pct": 2.69,
+            "avg_delay_days": 3.7,
+            "customer_complaints": 1,
+            "capacity_utilisation": 69.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 85.9,
+            "defect_rate_pct": 3.18,
+            "avg_delay_days": 1.6,
+            "customer_complaints": 1,
+            "capacity_utilisation": 70.1,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 84.7,
+            "defect_rate_pct": 3.31,
+            "avg_delay_days": 1.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 70.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 88.8,
+            "defect_rate_pct": 3.27,
+            "avg_delay_days": 4.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 77.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 87.8,
+            "defect_rate_pct": 3.02,
+            "avg_delay_days": 2.4,
+            "customer_complaints": 1,
+            "capacity_utilisation": 70.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 86.0,
+            "defect_rate_pct": 3.37,
+            "avg_delay_days": 1.8,
+            "customer_complaints": 0,
+            "capacity_utilisation": 68.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 89.0,
+            "defect_rate_pct": 2.7,
+            "avg_delay_days": 4.1,
+            "customer_complaints": 2,
+            "capacity_utilisation": 75.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 87.9,
+            "defect_rate_pct": 3.48,
+            "avg_delay_days": 3.5,
+            "customer_complaints": 2,
+            "capacity_utilisation": 70.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 85.0,
+            "defect_rate_pct": 3.29,
+            "avg_delay_days": 3.5,
+            "customer_complaints": 0,
+            "capacity_utilisation": 74.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 86.4,
+            "defect_rate_pct": 3.28,
+            "avg_delay_days": 2.0,
+            "customer_complaints": 1,
+            "capacity_utilisation": 73.1,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 85.3,
+            "defect_rate_pct": 2.84,
+            "avg_delay_days": 4.9,
+            "customer_complaints": 1,
+            "capacity_utilisation": 76.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 86.1,
+            "defect_rate_pct": 3.55,
+            "avg_delay_days": 4.9,
+            "customer_complaints": 1,
+            "capacity_utilisation": 74.7,
+            "quality_incidents": 1
+        }
+    ],
+    "SUP-007": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 97.0,
+            "defect_rate_pct": 0.56,
+            "avg_delay_days": 1.6,
+            "customer_complaints": 0,
+            "capacity_utilisation": 67.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 99.2,
+            "defect_rate_pct": 0.19,
+            "avg_delay_days": 2.9,
+            "customer_complaints": 1,
+            "capacity_utilisation": 65.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 98.3,
+            "defect_rate_pct": 0.66,
+            "avg_delay_days": 1.5,
+            "customer_complaints": 0,
+            "capacity_utilisation": 67.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 96.7,
+            "defect_rate_pct": 0.65,
+            "avg_delay_days": 4.3,
+            "customer_complaints": 0,
+            "capacity_utilisation": 69.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 98.9,
+            "defect_rate_pct": 1.02,
+            "avg_delay_days": 4.7,
+            "customer_complaints": 1,
+            "capacity_utilisation": 60.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 95.4,
+            "defect_rate_pct": 1.13,
+            "avg_delay_days": 2.5,
+            "customer_complaints": 0,
+            "capacity_utilisation": 62.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 99.0,
+            "defect_rate_pct": 0.79,
+            "avg_delay_days": 4.2,
+            "customer_complaints": 0,
+            "capacity_utilisation": 60.0,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 98.2,
+            "defect_rate_pct": 0.28,
+            "avg_delay_days": 3.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 65.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 94.1,
+            "defect_rate_pct": 0.36,
+            "avg_delay_days": 1.6,
+            "customer_complaints": 2,
+            "capacity_utilisation": 65.7,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 94.7,
+            "defect_rate_pct": 0.43,
+            "avg_delay_days": 2.2,
+            "customer_complaints": 0,
+            "capacity_utilisation": 62.0,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 94.4,
+            "defect_rate_pct": 0.98,
+            "avg_delay_days": 3.0,
+            "customer_complaints": 2,
+            "capacity_utilisation": 59.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 98.3,
+            "defect_rate_pct": 0.43,
+            "avg_delay_days": 1.0,
+            "customer_complaints": 1,
+            "capacity_utilisation": 62.0,
+            "quality_incidents": 1
+        }
+    ],
+    "SUP-008": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 80.1,
+            "defect_rate_pct": 3.09,
+            "avg_delay_days": 3.1,
+            "customer_complaints": 1,
+            "capacity_utilisation": 70.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 81.3,
+            "defect_rate_pct": 2.89,
+            "avg_delay_days": 3.5,
+            "customer_complaints": 1,
+            "capacity_utilisation": 72.7,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 81.1,
+            "defect_rate_pct": 2.49,
+            "avg_delay_days": 2.0,
+            "customer_complaints": 2,
+            "capacity_utilisation": 76.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 79.8,
+            "defect_rate_pct": 2.77,
+            "avg_delay_days": 2.4,
+            "customer_complaints": 2,
+            "capacity_utilisation": 72.0,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 84.9,
+            "defect_rate_pct": 2.9,
+            "avg_delay_days": 1.7,
+            "customer_complaints": 0,
+            "capacity_utilisation": 70.8,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 79.2,
+            "defect_rate_pct": 2.62,
+            "avg_delay_days": 4.2,
+            "customer_complaints": 0,
+            "capacity_utilisation": 73.4,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 82.1,
+            "defect_rate_pct": 3.41,
+            "avg_delay_days": 3.2,
+            "customer_complaints": 1,
+            "capacity_utilisation": 70.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 80.7,
+            "defect_rate_pct": 3.28,
+            "avg_delay_days": 1.2,
+            "customer_complaints": 2,
+            "capacity_utilisation": 73.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 83.8,
+            "defect_rate_pct": 2.86,
+            "avg_delay_days": 2.6,
+            "customer_complaints": 1,
+            "capacity_utilisation": 79.1,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 81.0,
+            "defect_rate_pct": 2.61,
+            "avg_delay_days": 3.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 79.4,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 83.8,
+            "defect_rate_pct": 3.15,
+            "avg_delay_days": 1.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 80.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 82.3,
+            "defect_rate_pct": 2.74,
+            "avg_delay_days": 1.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 73.2,
+            "quality_incidents": 1
+        }
+    ],
+    "SUP-009": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 86.2,
+            "defect_rate_pct": 2.24,
+            "avg_delay_days": 3.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 88.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 86.3,
+            "defect_rate_pct": 2.24,
+            "avg_delay_days": 3.6,
+            "customer_complaints": 0,
+            "capacity_utilisation": 85.1,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 84.8,
+            "defect_rate_pct": 2.61,
+            "avg_delay_days": 3.7,
+            "customer_complaints": 0,
+            "capacity_utilisation": 85.7,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 82.8,
+            "defect_rate_pct": 1.88,
+            "avg_delay_days": 4.1,
+            "customer_complaints": 1,
+            "capacity_utilisation": 87.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 86.2,
+            "defect_rate_pct": 2.49,
+            "avg_delay_days": 4.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 88.7,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 86.0,
+            "defect_rate_pct": 2.34,
+            "avg_delay_days": 2.6,
+            "customer_complaints": 2,
+            "capacity_utilisation": 87.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 82.8,
+            "defect_rate_pct": 2.0,
+            "avg_delay_days": 3.1,
+            "customer_complaints": 2,
+            "capacity_utilisation": 85.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 86.8,
+            "defect_rate_pct": 2.02,
+            "avg_delay_days": 3.4,
+            "customer_complaints": 2,
+            "capacity_utilisation": 93.5,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 83.8,
+            "defect_rate_pct": 1.95,
+            "avg_delay_days": 1.3,
+            "customer_complaints": 0,
+            "capacity_utilisation": 93.3,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 88.6,
+            "defect_rate_pct": 2.62,
+            "avg_delay_days": 4.9,
+            "customer_complaints": 1,
+            "capacity_utilisation": 91.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 85.9,
+            "defect_rate_pct": 2.1,
+            "avg_delay_days": 2.2,
+            "customer_complaints": 0,
+            "capacity_utilisation": 91.4,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 87.4,
+            "defect_rate_pct": 2.32,
+            "avg_delay_days": 1.5,
+            "customer_complaints": 0,
+            "capacity_utilisation": 92.2,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-010": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 90.5,
+            "defect_rate_pct": 0.6,
+            "avg_delay_days": 3.2,
+            "customer_complaints": 1,
+            "capacity_utilisation": 66.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 89.5,
+            "defect_rate_pct": 0.66,
+            "avg_delay_days": 2.2,
+            "customer_complaints": 2,
+            "capacity_utilisation": 69.1,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 90.4,
+            "defect_rate_pct": 1.39,
+            "avg_delay_days": 1.3,
+            "customer_complaints": 1,
+            "capacity_utilisation": 68.3,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 88.6,
+            "defect_rate_pct": 1.09,
+            "avg_delay_days": 1.5,
+            "customer_complaints": 2,
+            "capacity_utilisation": 68.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 90.4,
+            "defect_rate_pct": 0.7,
+            "avg_delay_days": 3.0,
+            "customer_complaints": 0,
+            "capacity_utilisation": 70.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 87.6,
+            "defect_rate_pct": 0.73,
+            "avg_delay_days": 4.7,
+            "customer_complaints": 0,
+            "capacity_utilisation": 65.4,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 90.9,
+            "defect_rate_pct": 0.82,
+            "avg_delay_days": 3.5,
+            "customer_complaints": 2,
+            "capacity_utilisation": 64.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 89.5,
+            "defect_rate_pct": 0.66,
+            "avg_delay_days": 3.6,
+            "customer_complaints": 2,
+            "capacity_utilisation": 71.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 86.8,
+            "defect_rate_pct": 1.19,
+            "avg_delay_days": 4.6,
+            "customer_complaints": 1,
+            "capacity_utilisation": 70.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 90.8,
+            "defect_rate_pct": 0.6,
+            "avg_delay_days": 1.2,
+            "customer_complaints": 2,
+            "capacity_utilisation": 69.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 89.7,
+            "defect_rate_pct": 1.34,
+            "avg_delay_days": 2.7,
+            "customer_complaints": 2,
+            "capacity_utilisation": 62.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 89.7,
+            "defect_rate_pct": 0.87,
+            "avg_delay_days": 2.0,
+            "customer_complaints": 2,
+            "capacity_utilisation": 66.0,
+            "quality_incidents": 1
+        }
+    ],
+    "SUP-011": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 86.5,
+            "defect_rate_pct": 1.25,
+            "avg_delay_days": 2.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 72.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 89.7,
+            "defect_rate_pct": 1.5,
+            "avg_delay_days": 3.9,
+            "customer_complaints": 2,
+            "capacity_utilisation": 77.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 92.0,
+            "defect_rate_pct": 1.32,
+            "avg_delay_days": 2.5,
+            "customer_complaints": 2,
+            "capacity_utilisation": 68.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 88.9,
+            "defect_rate_pct": 1.46,
+            "avg_delay_days": 2.0,
+            "customer_complaints": 0,
+            "capacity_utilisation": 68.2,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 91.3,
+            "defect_rate_pct": 1.61,
+            "avg_delay_days": 4.9,
+            "customer_complaints": 0,
+            "capacity_utilisation": 75.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 87.2,
+            "defect_rate_pct": 1.35,
+            "avg_delay_days": 5.0,
+            "customer_complaints": 1,
+            "capacity_utilisation": 72.7,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 89.1,
+            "defect_rate_pct": 1.28,
+            "avg_delay_days": 2.6,
+            "customer_complaints": 1,
+            "capacity_utilisation": 77.4,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 89.6,
+            "defect_rate_pct": 1.24,
+            "avg_delay_days": 2.1,
+            "customer_complaints": 2,
+            "capacity_utilisation": 76.5,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 87.8,
+            "defect_rate_pct": 1.2,
+            "avg_delay_days": 1.4,
+            "customer_complaints": 0,
+            "capacity_utilisation": 76.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 90.7,
+            "defect_rate_pct": 1.56,
+            "avg_delay_days": 2.6,
+            "customer_complaints": 2,
+            "capacity_utilisation": 73.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 89.4,
+            "defect_rate_pct": 1.26,
+            "avg_delay_days": 3.0,
+            "customer_complaints": 2,
+            "capacity_utilisation": 70.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 86.9,
+            "defect_rate_pct": 1.29,
+            "avg_delay_days": 2.5,
+            "customer_complaints": 1,
+            "capacity_utilisation": 73.3,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-012": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 95.6,
+            "defect_rate_pct": 3.14,
+            "avg_delay_days": 3.0,
+            "customer_complaints": 2,
+            "capacity_utilisation": 80.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 91.9,
+            "defect_rate_pct": 3.27,
+            "avg_delay_days": 2.9,
+            "customer_complaints": 1,
+            "capacity_utilisation": 81.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 93.1,
+            "defect_rate_pct": 3.55,
+            "avg_delay_days": 1.7,
+            "customer_complaints": 2,
+            "capacity_utilisation": 87.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 94.7,
+            "defect_rate_pct": 3.45,
+            "avg_delay_days": 3.0,
+            "customer_complaints": 1,
+            "capacity_utilisation": 87.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 93.9,
+            "defect_rate_pct": 2.96,
+            "avg_delay_days": 2.3,
+            "customer_complaints": 0,
+            "capacity_utilisation": 89.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 95.9,
+            "defect_rate_pct": 3.67,
+            "avg_delay_days": 3.8,
+            "customer_complaints": 0,
+            "capacity_utilisation": 86.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 96.9,
+            "defect_rate_pct": 3.72,
+            "avg_delay_days": 4.1,
+            "customer_complaints": 2,
+            "capacity_utilisation": 82.4,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 94.6,
+            "defect_rate_pct": 3.11,
+            "avg_delay_days": 3.5,
+            "customer_complaints": 2,
+            "capacity_utilisation": 87.8,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 92.0,
+            "defect_rate_pct": 3.62,
+            "avg_delay_days": 1.1,
+            "customer_complaints": 2,
+            "capacity_utilisation": 81.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 93.7,
+            "defect_rate_pct": 3.36,
+            "avg_delay_days": 2.7,
+            "customer_complaints": 0,
+            "capacity_utilisation": 84.2,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 96.3,
+            "defect_rate_pct": 3.68,
+            "avg_delay_days": 1.2,
+            "customer_complaints": 0,
+            "capacity_utilisation": 85.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 97.1,
+            "defect_rate_pct": 3.42,
+            "avg_delay_days": 2.5,
+            "customer_complaints": 0,
+            "capacity_utilisation": 84.7,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-013": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 89.6,
+            "defect_rate_pct": 1.02,
+            "avg_delay_days": 4.5,
+            "customer_complaints": 2,
+            "capacity_utilisation": 77.7,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 90.0,
+            "defect_rate_pct": 0.53,
+            "avg_delay_days": 2.0,
+            "customer_complaints": 2,
+            "capacity_utilisation": 74.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 90.9,
+            "defect_rate_pct": 1.04,
+            "avg_delay_days": 3.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 74.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 89.7,
+            "defect_rate_pct": 1.27,
+            "avg_delay_days": 3.9,
+            "customer_complaints": 1,
+            "capacity_utilisation": 72.5,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 91.7,
+            "defect_rate_pct": 0.73,
+            "avg_delay_days": 2.4,
+            "customer_complaints": 0,
+            "capacity_utilisation": 74.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 92.0,
+            "defect_rate_pct": 0.42,
+            "avg_delay_days": 4.7,
+            "customer_complaints": 2,
+            "capacity_utilisation": 73.9,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 87.6,
+            "defect_rate_pct": 1.17,
+            "avg_delay_days": 2.1,
+            "customer_complaints": 2,
+            "capacity_utilisation": 78.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 87.0,
+            "defect_rate_pct": 1.08,
+            "avg_delay_days": 2.0,
+            "customer_complaints": 0,
+            "capacity_utilisation": 78.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 90.1,
+            "defect_rate_pct": 0.39,
+            "avg_delay_days": 2.7,
+            "customer_complaints": 2,
+            "capacity_utilisation": 76.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 86.3,
+            "defect_rate_pct": 0.89,
+            "avg_delay_days": 4.7,
+            "customer_complaints": 1,
+            "capacity_utilisation": 77.8,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 89.2,
+            "defect_rate_pct": 0.54,
+            "avg_delay_days": 4.9,
+            "customer_complaints": 1,
+            "capacity_utilisation": 74.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 91.7,
+            "defect_rate_pct": 0.43,
+            "avg_delay_days": 3.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 78.7,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-014": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 85.1,
+            "defect_rate_pct": 0.1,
+            "avg_delay_days": 4.5,
+            "customer_complaints": 0,
+            "capacity_utilisation": 92.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 85.6,
+            "defect_rate_pct": 0.32,
+            "avg_delay_days": 3.0,
+            "customer_complaints": 2,
+            "capacity_utilisation": 92.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 84.9,
+            "defect_rate_pct": 0.0,
+            "avg_delay_days": 3.3,
+            "customer_complaints": 0,
+            "capacity_utilisation": 92.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 81.3,
+            "defect_rate_pct": 0.91,
+            "avg_delay_days": 3.2,
+            "customer_complaints": 1,
+            "capacity_utilisation": 91.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 84.7,
+            "defect_rate_pct": 0.39,
+            "avg_delay_days": 1.8,
+            "customer_complaints": 0,
+            "capacity_utilisation": 86.3,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 83.5,
+            "defect_rate_pct": 0.64,
+            "avg_delay_days": 1.1,
+            "customer_complaints": 1,
+            "capacity_utilisation": 90.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 80.7,
+            "defect_rate_pct": 0.78,
+            "avg_delay_days": 4.6,
+            "customer_complaints": 1,
+            "capacity_utilisation": 88.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 82.0,
+            "defect_rate_pct": 0.02,
+            "avg_delay_days": 4.9,
+            "customer_complaints": 1,
+            "capacity_utilisation": 86.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 79.6,
+            "defect_rate_pct": 0.3,
+            "avg_delay_days": 2.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 92.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 83.1,
+            "defect_rate_pct": 0.49,
+            "avg_delay_days": 2.0,
+            "customer_complaints": 1,
+            "capacity_utilisation": 89.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 83.6,
+            "defect_rate_pct": 0.39,
+            "avg_delay_days": 1.6,
+            "customer_complaints": 2,
+            "capacity_utilisation": 88.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 83.7,
+            "defect_rate_pct": 0.56,
+            "avg_delay_days": 4.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 89.1,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-015": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 98.7,
+            "defect_rate_pct": 3.52,
+            "avg_delay_days": 2.8,
+            "customer_complaints": 2,
+            "capacity_utilisation": 71.8,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 97.5,
+            "defect_rate_pct": 3.84,
+            "avg_delay_days": 4.3,
+            "customer_complaints": 0,
+            "capacity_utilisation": 74.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 96.2,
+            "defect_rate_pct": 3.57,
+            "avg_delay_days": 2.4,
+            "customer_complaints": 2,
+            "capacity_utilisation": 69.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 96.4,
+            "defect_rate_pct": 3.19,
+            "avg_delay_days": 2.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 72.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 97.3,
+            "defect_rate_pct": 3.53,
+            "avg_delay_days": 4.6,
+            "customer_complaints": 1,
+            "capacity_utilisation": 76.2,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 93.8,
+            "defect_rate_pct": 3.46,
+            "avg_delay_days": 3.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 72.7,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 97.3,
+            "defect_rate_pct": 3.44,
+            "avg_delay_days": 4.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 70.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 93.3,
+            "defect_rate_pct": 3.38,
+            "avg_delay_days": 1.3,
+            "customer_complaints": 0,
+            "capacity_utilisation": 77.4,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 98.9,
+            "defect_rate_pct": 3.51,
+            "avg_delay_days": 2.1,
+            "customer_complaints": 0,
+            "capacity_utilisation": 75.8,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 95.2,
+            "defect_rate_pct": 3.93,
+            "avg_delay_days": 2.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 71.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 96.9,
+            "defect_rate_pct": 3.39,
+            "avg_delay_days": 1.7,
+            "customer_complaints": 2,
+            "capacity_utilisation": 72.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 97.4,
+            "defect_rate_pct": 3.26,
+            "avg_delay_days": 1.0,
+            "customer_complaints": 0,
+            "capacity_utilisation": 77.9,
+            "quality_incidents": 1
+        }
+    ],
+    "SUP-016": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 86.1,
+            "defect_rate_pct": 2.61,
+            "avg_delay_days": 3.1,
+            "customer_complaints": 0,
+            "capacity_utilisation": 60.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 83.0,
+            "defect_rate_pct": 2.26,
+            "avg_delay_days": 4.5,
+            "customer_complaints": 0,
+            "capacity_utilisation": 58.1,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 85.8,
+            "defect_rate_pct": 3.01,
+            "avg_delay_days": 4.6,
+            "customer_complaints": 0,
+            "capacity_utilisation": 59.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 85.7,
+            "defect_rate_pct": 2.52,
+            "avg_delay_days": 3.7,
+            "customer_complaints": 0,
+            "capacity_utilisation": 60.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 84.5,
+            "defect_rate_pct": 2.3,
+            "avg_delay_days": 1.9,
+            "customer_complaints": 0,
+            "capacity_utilisation": 59.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 83.5,
+            "defect_rate_pct": 2.99,
+            "avg_delay_days": 3.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 63.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 83.5,
+            "defect_rate_pct": 2.95,
+            "avg_delay_days": 4.9,
+            "customer_complaints": 2,
+            "capacity_utilisation": 60.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 83.8,
+            "defect_rate_pct": 2.63,
+            "avg_delay_days": 3.4,
+            "customer_complaints": 2,
+            "capacity_utilisation": 66.9,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 85.4,
+            "defect_rate_pct": 2.12,
+            "avg_delay_days": 2.4,
+            "customer_complaints": 2,
+            "capacity_utilisation": 64.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 86.3,
+            "defect_rate_pct": 2.48,
+            "avg_delay_days": 2.2,
+            "customer_complaints": 0,
+            "capacity_utilisation": 65.3,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 83.5,
+            "defect_rate_pct": 2.3,
+            "avg_delay_days": 4.4,
+            "customer_complaints": 0,
+            "capacity_utilisation": 65.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 85.5,
+            "defect_rate_pct": 3.04,
+            "avg_delay_days": 3.2,
+            "customer_complaints": 0,
+            "capacity_utilisation": 61.7,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-017": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 88.5,
+            "defect_rate_pct": 1.93,
+            "avg_delay_days": 4.7,
+            "customer_complaints": 1,
+            "capacity_utilisation": 82.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 87.6,
+            "defect_rate_pct": 1.66,
+            "avg_delay_days": 3.4,
+            "customer_complaints": 0,
+            "capacity_utilisation": 90.7,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 92.1,
+            "defect_rate_pct": 1.87,
+            "avg_delay_days": 3.7,
+            "customer_complaints": 0,
+            "capacity_utilisation": 86.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 89.1,
+            "defect_rate_pct": 2.19,
+            "avg_delay_days": 1.8,
+            "customer_complaints": 0,
+            "capacity_utilisation": 91.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 91.8,
+            "defect_rate_pct": 2.03,
+            "avg_delay_days": 4.7,
+            "customer_complaints": 2,
+            "capacity_utilisation": 88.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 89.7,
+            "defect_rate_pct": 1.52,
+            "avg_delay_days": 2.3,
+            "customer_complaints": 1,
+            "capacity_utilisation": 85.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 89.2,
+            "defect_rate_pct": 1.64,
+            "avg_delay_days": 4.5,
+            "customer_complaints": 1,
+            "capacity_utilisation": 83.0,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 91.9,
+            "defect_rate_pct": 1.6,
+            "avg_delay_days": 1.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 86.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 91.7,
+            "defect_rate_pct": 1.3,
+            "avg_delay_days": 3.2,
+            "customer_complaints": 2,
+            "capacity_utilisation": 87.8,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 89.1,
+            "defect_rate_pct": 1.48,
+            "avg_delay_days": 1.9,
+            "customer_complaints": 2,
+            "capacity_utilisation": 90.3,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 90.6,
+            "defect_rate_pct": 2.22,
+            "avg_delay_days": 2.4,
+            "customer_complaints": 1,
+            "capacity_utilisation": 91.7,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 90.1,
+            "defect_rate_pct": 2.01,
+            "avg_delay_days": 2.4,
+            "customer_complaints": 0,
+            "capacity_utilisation": 89.2,
+            "quality_incidents": 1
+        }
+    ],
+    "SUP-018": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 90.1,
+            "defect_rate_pct": 3.36,
+            "avg_delay_days": 5.0,
+            "customer_complaints": 0,
+            "capacity_utilisation": 63.4,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 94.7,
+            "defect_rate_pct": 3.14,
+            "avg_delay_days": 4.1,
+            "customer_complaints": 1,
+            "capacity_utilisation": 59.6,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 89.4,
+            "defect_rate_pct": 2.62,
+            "avg_delay_days": 1.9,
+            "customer_complaints": 1,
+            "capacity_utilisation": 61.9,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 93.0,
+            "defect_rate_pct": 2.49,
+            "avg_delay_days": 3.1,
+            "customer_complaints": 1,
+            "capacity_utilisation": 58.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 92.2,
+            "defect_rate_pct": 2.76,
+            "avg_delay_days": 3.0,
+            "customer_complaints": 2,
+            "capacity_utilisation": 64.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 89.6,
+            "defect_rate_pct": 2.57,
+            "avg_delay_days": 1.6,
+            "customer_complaints": 0,
+            "capacity_utilisation": 64.4,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 93.9,
+            "defect_rate_pct": 2.74,
+            "avg_delay_days": 2.6,
+            "customer_complaints": 1,
+            "capacity_utilisation": 67.8,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 92.4,
+            "defect_rate_pct": 3.46,
+            "avg_delay_days": 1.9,
+            "customer_complaints": 2,
+            "capacity_utilisation": 66.5,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 92.9,
+            "defect_rate_pct": 3.33,
+            "avg_delay_days": 4.0,
+            "customer_complaints": 0,
+            "capacity_utilisation": 62.3,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 92.3,
+            "defect_rate_pct": 2.53,
+            "avg_delay_days": 1.0,
+            "customer_complaints": 0,
+            "capacity_utilisation": 59.0,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 92.9,
+            "defect_rate_pct": 2.8,
+            "avg_delay_days": 4.9,
+            "customer_complaints": 0,
+            "capacity_utilisation": 67.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 90.4,
+            "defect_rate_pct": 3.37,
+            "avg_delay_days": 3.8,
+            "customer_complaints": 2,
+            "capacity_utilisation": 63.0,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-019": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 92.1,
+            "defect_rate_pct": 2.93,
+            "avg_delay_days": 2.1,
+            "customer_complaints": 2,
+            "capacity_utilisation": 64.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 87.7,
+            "defect_rate_pct": 3.1,
+            "avg_delay_days": 1.1,
+            "customer_complaints": 0,
+            "capacity_utilisation": 64.4,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 92.2,
+            "defect_rate_pct": 2.55,
+            "avg_delay_days": 3.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 66.8,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 90.7,
+            "defect_rate_pct": 2.79,
+            "avg_delay_days": 2.5,
+            "customer_complaints": 2,
+            "capacity_utilisation": 59.9,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 89.6,
+            "defect_rate_pct": 3.22,
+            "avg_delay_days": 1.2,
+            "customer_complaints": 1,
+            "capacity_utilisation": 60.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 88.6,
+            "defect_rate_pct": 3.02,
+            "avg_delay_days": 4.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 68.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 86.8,
+            "defect_rate_pct": 2.52,
+            "avg_delay_days": 5.0,
+            "customer_complaints": 1,
+            "capacity_utilisation": 60.8,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 89.2,
+            "defect_rate_pct": 2.93,
+            "avg_delay_days": 3.6,
+            "customer_complaints": 0,
+            "capacity_utilisation": 66.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 91.4,
+            "defect_rate_pct": 2.96,
+            "avg_delay_days": 1.3,
+            "customer_complaints": 0,
+            "capacity_utilisation": 62.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 91.0,
+            "defect_rate_pct": 2.57,
+            "avg_delay_days": 1.4,
+            "customer_complaints": 0,
+            "capacity_utilisation": 67.9,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 88.8,
+            "defect_rate_pct": 2.52,
+            "avg_delay_days": 1.5,
+            "customer_complaints": 0,
+            "capacity_utilisation": 62.8,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 87.2,
+            "defect_rate_pct": 2.34,
+            "avg_delay_days": 3.2,
+            "customer_complaints": 2,
+            "capacity_utilisation": 64.5,
+            "quality_incidents": 0
+        }
+    ],
+    "SUP-020": [
+        {
+            "month": "2025-07",
+            "on_time_delivery_pct": 84.2,
+            "defect_rate_pct": 3.22,
+            "avg_delay_days": 2.7,
+            "customer_complaints": 0,
+            "capacity_utilisation": 84.3,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-08",
+            "on_time_delivery_pct": 82.4,
+            "defect_rate_pct": 3.38,
+            "avg_delay_days": 2.5,
+            "customer_complaints": 0,
+            "capacity_utilisation": 79.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-09",
+            "on_time_delivery_pct": 82.0,
+            "defect_rate_pct": 3.27,
+            "avg_delay_days": 2.7,
+            "customer_complaints": 1,
+            "capacity_utilisation": 80.1,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-10",
+            "on_time_delivery_pct": 81.2,
+            "defect_rate_pct": 4.15,
+            "avg_delay_days": 3.9,
+            "customer_complaints": 1,
+            "capacity_utilisation": 83.0,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2025-11",
+            "on_time_delivery_pct": 81.7,
+            "defect_rate_pct": 3.35,
+            "avg_delay_days": 1.0,
+            "customer_complaints": 1,
+            "capacity_utilisation": 80.4,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2025-12",
+            "on_time_delivery_pct": 83.8,
+            "defect_rate_pct": 3.54,
+            "avg_delay_days": 2.3,
+            "customer_complaints": 2,
+            "capacity_utilisation": 86.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-01",
+            "on_time_delivery_pct": 80.8,
+            "defect_rate_pct": 3.81,
+            "avg_delay_days": 3.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 80.2,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-02",
+            "on_time_delivery_pct": 84.8,
+            "defect_rate_pct": 3.5,
+            "avg_delay_days": 3.8,
+            "customer_complaints": 1,
+            "capacity_utilisation": 86.8,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-03",
+            "on_time_delivery_pct": 81.0,
+            "defect_rate_pct": 3.49,
+            "avg_delay_days": 4.1,
+            "customer_complaints": 1,
+            "capacity_utilisation": 78.2,
+            "quality_incidents": 0
+        },
+        {
+            "month": "2026-04",
+            "on_time_delivery_pct": 82.6,
+            "defect_rate_pct": 3.76,
+            "avg_delay_days": 3.7,
+            "customer_complaints": 2,
+            "capacity_utilisation": 77.4,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-05",
+            "on_time_delivery_pct": 84.7,
+            "defect_rate_pct": 3.42,
+            "avg_delay_days": 4.2,
+            "customer_complaints": 2,
+            "capacity_utilisation": 77.8,
+            "quality_incidents": 1
+        },
+        {
+            "month": "2026-06",
+            "on_time_delivery_pct": 83.0,
+            "defect_rate_pct": 3.35,
+            "avg_delay_days": 2.2,
+            "customer_complaints": 1,
+            "capacity_utilisation": 83.7,
+            "quality_incidents": 1
+        }
+    ]
+}
