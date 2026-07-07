@@ -27,6 +27,9 @@ from google.adk.artifacts import InMemoryArtifactService
 
 from agents.orchestrator_agent import orchestrator_agent
 from agents.supplier_agent import run_combined_supplier_evaluation
+from agents.rfq_agent import run_rfq_comparison
+from agents.risk_agent import run_risk_comparison
+from agents.negotiation_agent import run_negotiation_strategy
 
 app = FastAPI(
     title="SourceWise AI Analyst Backend API",
@@ -135,6 +138,244 @@ async def evaluate_supplier(request: SupplierEvaluationRequest):
             )
             
     return tool_result
+
+class RfqAnalysisRequest(BaseModel):
+    rfq_data: dict[str, Any]
+    quotes: list[dict[str, Any]]
+    instructions: Optional[str] = None
+
+@app.post("/api/rfq-analysis")
+async def evaluate_rfq(request: RfqAnalysisRequest):
+    rfq_data = request.rfq_data
+    quotes = request.quotes
+    instructions = request.instructions or ""
+    
+    session_id = f"rfq-{uuid.uuid4()}"
+    logger.info(f"Starting RFQ Evaluation session: {session_id}")
+    
+    prompt = (
+        f"Please perform an RFQ analysis comparing the provided supplier quotes against the RFQ requirements. "
+        f"Instructions: {instructions if instructions else 'Compare compliance, commercial terms, and technical specifications.'}\n\n"
+        f"RFQ Document:\n{json.dumps(rfq_data)}\n\n"
+        f"Supplier Quotes:\n{json.dumps(quotes)}"
+    )
+    
+    tool_result: Optional[dict[str, Any]] = None
+    
+    try:
+        await session_service.create_session(
+            app_name="SourceWise",
+            user_id="api-user",
+            session_id=session_id
+        )
+        
+        runner = Runner(
+            app_name="SourceWise",
+            agent=orchestrator_agent,
+            session_service=session_service,
+            artifact_service=artifact_service
+        )
+        
+        user_message = types.Content(
+            role="user",
+            parts=[types.Part.from_text(text=prompt)]
+        )
+        
+        logger.info("Executing orchestrator_agent via ADK Runner...")
+        async for event in runner.run_async(
+            user_id="api-user",
+            session_id=session_id,
+            new_message=user_message
+        ):
+            if hasattr(event, "get_function_responses"):
+                responses = event.get_function_responses()
+                for r in responses:
+                    logger.info(f"Captured tool response: {r.name}")
+                    if r.name == "run_rfq_comparison":
+                        tool_result = r.response
+                        break
+            
+            if hasattr(event, "error_code") and event.error_code:
+                raise RuntimeError(f"ADK Execution Error: {event.error_message}")
+                
+    except Exception as e:
+        logger.warning(f"ADK Orchestrator run failed or bypassed. Error: {e}")
+        logger.info("Falling back to direct Python skill call...")
+        tool_result = None
+        
+    if not tool_result:
+        try:
+            logger.info("Running deterministic run_rfq_comparison fallback...")
+            tool_result = run_rfq_comparison(
+                rfq_data=rfq_data,
+                quotes=quotes
+            )
+            logger.info("Direct Python skill RFQ evaluation completed successfully.")
+        except Exception as e:
+            logger.error(f"Fallback execution failed: {e}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"RFQ analysis failed in both Orchestrator and Fallback mode: {str(e)}"
+            )
+            
+    return tool_result
+
+
+class RiskAssessmentRequest(BaseModel):
+    suppliers: list[dict[str, Any]]
+    instructions: Optional[str] = None
+
+@app.post("/api/risk-assessment")
+async def evaluate_risk(request: RiskAssessmentRequest):
+    suppliers = request.suppliers
+    instructions = request.instructions or ""
+    
+    session_id = f"risk-{uuid.uuid4()}"
+    logger.info(f"Starting Risk Assessment session: {session_id}")
+    
+    prompt = (
+        f"Please perform a risk assessment comparing the provided suppliers. "
+        f"Instructions: {instructions if instructions else 'Analyze financial, operational, ESG, and geopolitical risks.'}\n\n"
+        f"Suppliers Data:\n{json.dumps(suppliers)}"
+    )
+    
+    tool_result: Optional[dict[str, Any]] = None
+    
+    try:
+        await session_service.create_session(
+            app_name="SourceWise",
+            user_id="api-user",
+            session_id=session_id
+        )
+        
+        runner = Runner(
+            app_name="SourceWise",
+            agent=orchestrator_agent,
+            session_service=session_service,
+            artifact_service=artifact_service
+        )
+        
+        user_message = types.Content(
+            role="user",
+            parts=[types.Part.from_text(text=prompt)]
+        )
+        
+        logger.info("Executing orchestrator_agent via ADK Runner...")
+        async for event in runner.run_async(
+            user_id="api-user",
+            session_id=session_id,
+            new_message=user_message
+        ):
+            if hasattr(event, "get_function_responses"):
+                responses = event.get_function_responses()
+                for r in responses:
+                    logger.info(f"Captured tool response: {r.name}")
+                    if r.name == "run_risk_comparison":
+                        tool_result = r.response
+                        break
+            
+            if hasattr(event, "error_code") and event.error_code:
+                raise RuntimeError(f"ADK Execution Error: {event.error_message}")
+                
+    except Exception as e:
+        logger.warning(f"ADK Orchestrator run failed or bypassed. Error: {e}")
+        logger.info("Falling back to direct Python skill call...")
+        tool_result = None
+        
+    if not tool_result:
+        try:
+            logger.info("Running deterministic run_risk_comparison fallback...")
+            tool_result = run_risk_comparison(
+                suppliers=suppliers
+            )
+            logger.info("Direct Python skill Risk evaluation completed successfully.")
+        except Exception as e:
+            logger.error(f"Fallback execution failed: {e}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"Risk assessment failed in both Orchestrator and Fallback mode: {str(e)}"
+            )
+            
+    return tool_result
+
+
+class NegotiationStrategyRequest(BaseModel):
+    negotiation_data: dict[str, Any]
+    instructions: Optional[str] = None
+
+@app.post("/api/negotiation-strategy")
+async def evaluate_negotiation(request: NegotiationStrategyRequest):
+    negotiation_data = request.negotiation_data
+    instructions = request.instructions or ""
+    
+    session_id = f"neg-{uuid.uuid4()}"
+    logger.info(f"Starting Negotiation Strategy session: {session_id}")
+    
+    prompt = (
+        f"Please perform a negotiation strategy analysis for the provided supplier. "
+        f"Instructions: {instructions if instructions else 'Formulate objectives, tactics, concessions, and Kraljic Quadrant.'}\n\n"
+        f"Negotiation Data:\n{json.dumps(negotiation_data)}"
+    )
+    
+    tool_result: Optional[dict[str, Any]] = None
+    
+    try:
+        await session_service.create_session(
+            app_name="SourceWise",
+            user_id="api-user",
+            session_id=session_id
+        )
+        
+        runner = Runner(
+            app_name="SourceWise",
+            agent=orchestrator_agent,
+            session_service=session_service,
+            artifact_service=artifact_service
+        )
+        
+        user_message = types.Content(
+            role="user",
+            parts=[types.Part.from_text(text=prompt)]
+        )
+        
+        logger.info("Executing orchestrator_agent via ADK Runner...")
+        async for event in runner.run_async(
+            user_id="api-user",
+            session_id=session_id,
+            new_message=user_message
+        ):
+            if hasattr(event, "get_function_responses"):
+                responses = event.get_function_responses()
+                for r in responses:
+                    logger.info(f"Captured tool response: {r.name}")
+                    if r.name == "run_negotiation_strategy":
+                        tool_result = r.response
+                        break
+            
+            if hasattr(event, "error_code") and event.error_code:
+                raise RuntimeError(f"ADK Execution Error: {event.error_message}")
+                
+    except Exception as e:
+        logger.warning(f"ADK Orchestrator run failed or bypassed. Error: {e}")
+        logger.info("Falling back to direct Python skill call...")
+        tool_result = None
+        
+    if not tool_result:
+        try:
+            logger.info("Running deterministic run_negotiation_strategy fallback...")
+            tool_result = run_negotiation_strategy(
+                negotiation_data=negotiation_data
+            )
+            logger.info("Direct Python skill Negotiation evaluation completed successfully.")
+        except Exception as e:
+            logger.error(f"Fallback execution failed: {e}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"Negotiation analysis failed in both Orchestrator and Fallback mode: {str(e)}"
+            )
+            
+    return tool_result
+
 
 if __name__ == "__main__":
     import uvicorn

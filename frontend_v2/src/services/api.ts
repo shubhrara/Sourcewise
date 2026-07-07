@@ -117,3 +117,57 @@ export async function evaluateSupplier(
 
   return response.json();
 }
+
+/**
+ * Sends RFQ requirements and quotes to the backend for comparison.
+ */
+export async function evaluateRfq(
+  rfqData: any,
+  quotes: any[],
+  instructions?: string
+): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/rfq-analysis`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      rfq_data: rfqData,
+      quotes,
+      instructions: instructions || "",
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`API Error (${response.status}): ${errorText}`);
+  }
+
+  return response.json();
+}
+
+/**
+ * Sends a list of suppliers and instructions to the backend for risk assessment.
+ */
+export async function assessRisk(
+  suppliers: any[],
+  instructions?: string
+): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/risk-assessment`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      suppliers,
+      instructions: instructions || "",
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`API Error (${response.status}): ${errorText}`);
+  }
+
+  return response.json();
+}
