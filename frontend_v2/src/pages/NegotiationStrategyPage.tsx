@@ -18,7 +18,6 @@ import { toast } from "sonner";
 
 import { AnalysisButton } from "@/components/workflow/AnalysisButton";
 import { AnalysisLoading } from "@/components/workflow/AnalysisLoading";
-import { EmptyResults } from "@/components/workflow/EmptyResults";
 import { PromptBox } from "@/components/workflow/PromptBox";
 import { ResultSection } from "@/components/workflow/ResultSection";
 import { ResultsContainer } from "@/components/workflow/ResultsContainer";
@@ -27,89 +26,52 @@ import { StepCard } from "@/components/workflow/StepCard";
 import { UploadCard } from "@/components/workflow/UploadCard";
 import { WorkflowHeader } from "@/components/workflow/WorkflowHeader";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+
 import {
-  NEGOTIATION_LOADING_DURATION_MS,
+
   NEGOTIATION_LOADING_MESSAGES,
   type NegotiationAnalysisPhase,
   type NegotiationSupplierSource,
 } from "@/types/negotiation-strategy";
 import { DEMO_SUPPLIERS } from "@/types/supplier-evaluation";
+import { generateNegotiationStrategy, type NegotiationStrategyResponse } from "@/services/api";
 
-const RESULT_SECTIONS = [
-  {
-    id: "executive-summary",
-    title: "Executive Summary",
-    icon: FileText,
-    emptyTitle: "No summary available",
-    emptyMessage:
-      "Executive summary will appear here after strategy generation is connected.",
+const DEMO_NEGOTIATION_PAYLOADS: Record<string, any> = {
+  "SUP-001": {
+    supplier_id: "SUP-001",
+    supplier_name: "Apex Semiconductor Solutions",
+    quoted_unit_price: 15.50,
+    benchmark_unit_price: 14.20,
+    annual_volume: 100000,
+    supplier_score: 85.0,
+    quality_score: 88.0,
+    delivery_score: 92.0,
+    market_structure: "oligopoly",
+    switching_cost_level: "high",
+    has_alternative_supplier: true,
+    alternative_unit_price: 15.10,
+    current_payment_terms_days: 30,
+    target_payment_terms_days: 60,
   },
-  {
-    id: "negotiation-objectives",
-    title: "Negotiation Objectives",
-    icon: Target,
-    emptyTitle: "No objectives defined",
-    emptyMessage:
-      "Primary and secondary negotiation objectives will be listed once processing runs.",
+  "SUP-002": {
+    supplier_id: "SUP-002",
+    supplier_name: "Vanguard Precision Components",
+    quoted_unit_price: 22.00,
+    benchmark_unit_price: 20.00,
+    annual_volume: 50000,
+    supplier_score: 72.0,
+    quality_score: 75.0,
+    delivery_score: 70.0,
+    market_structure: "competitive",
+    switching_cost_level: "medium",
+    has_alternative_supplier: true,
+    alternative_unit_price: 21.00,
+    current_payment_terms_days: 30,
+    target_payment_terms_days: 90,
   },
-  {
-    id: "target-price",
-    title: "Target Price",
-    icon: Flag,
-    emptyTitle: "No target price calculated",
-    emptyMessage:
-      "Target, stretch, and walk-away pricing guidance will appear after analysis.",
-  },
-  {
-    id: "batna",
-    title: "BATNA",
-    icon: Scale,
-    emptyTitle: "No BATNA analysis",
-    emptyMessage:
-      "Best alternative to a negotiated agreement will be outlined once evaluation is enabled.",
-  },
-  {
-    id: "concession-strategy",
-    title: "Concession Strategy",
-    icon: Handshake,
-    emptyTitle: "No concession plan",
-    emptyMessage:
-      "Structured concession sequencing and trade-off guidance will surface here.",
-  },
-  {
-    id: "talking-points",
-    title: "Talking Points",
-    icon: MessageSquare,
-    emptyTitle: "No talking points",
-    emptyMessage:
-      "Key discussion points and leverage arguments will be provided after analysis.",
-  },
-  {
-    id: "negotiation-plan",
-    title: "Negotiation Plan",
-    icon: ListChecks,
-    emptyTitle: "No negotiation plan",
-    emptyMessage:
-      "Step-by-step negotiation playbook will be displayed once generation completes.",
-  },
-  {
-    id: "downloads",
-    title: "Downloads",
-    icon: Download,
-    emptyTitle: "No exports available",
-    emptyMessage:
-      "PDF and Markdown strategy report downloads will be offered after generation.",
-  },
-] as const;
+};
 
-const MANUAL_FIELDS = [
-  "Company name",
-  "Country",
-  "Current quoted price",
-  "Contract terms",
-  "Key negotiation priorities",
-] as const;
+
 
 export function NegotiationStrategyPage() {
   const [supplierSource, setSupplierSource] =
@@ -117,8 +79,30 @@ export function NegotiationStrategyPage() {
   const [demoSupplierId, setDemoSupplierId] = useState(DEMO_SUPPLIERS[0].id);
   const [manualExpanded, setManualExpanded] = useState(false);
   const [instructions, setInstructions] = useState("");
-  const [analysisPhase, setAnalysisPhase] =
-    useState<NegotiationAnalysisPhase>("idle");
+  const [analysisPhase, setAnalysisPhase] = useState<NegotiationAnalysisPhase>("idle");
+
+  const [evaluationResult, setEvaluationResult] = useState<NegotiationStrategyResponse | null>(null);
+  const [uploadedPayload, setUploadedPayload] = useState<any>(null);
+
+  const [manualName, setManualName] = useState("Acme Corp");
+  const [manualQuotedPrice, setManualQuotedPrice] = useState("10.50");
+  const [manualVolume, setManualVolume] = useState("10000");
+
+  const handleJsonFileChange = useCallback((files: File[]) => {
+    if (files.length === 0) return;
+    const file = files[0];
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const json = JSON.parse(e.target?.result as string);
+        setUploadedPayload(json);
+        toast.success("JSON Loaded Successfully", { description: file.name });
+      } catch (err) {
+        toast.error("Failed to parse JSON file", { description: String(err) });
+      }
+    };
+    reader.readAsText(file);
+  }, []);
 
   const handleDataSourceChange = (source: NegotiationSupplierSource) => {
     setSupplierSource(source);
@@ -127,7 +111,7 @@ export function NegotiationStrategyPage() {
     }
   };
 
-  const handleGenerate = useCallback(() => {
+  const handleGenerate = useCallback(async () => {
     if (!supplierSource) {
       toast.message("Select a supplier", {
         description: "Choose how you want to provide supplier information.",
@@ -135,16 +119,52 @@ export function NegotiationStrategyPage() {
       return;
     }
 
+    let payload: any = null;
+
+    if (supplierSource === "demo") {
+      payload = DEMO_NEGOTIATION_PAYLOADS[demoSupplierId] || DEMO_NEGOTIATION_PAYLOADS["SUP-001"];
+    } else if (supplierSource === "upload") {
+      if (!uploadedPayload) {
+        toast.error("File not uploaded", {
+          description: "Please drop a file or browse for it before running analysis.",
+        });
+        return;
+      }
+      payload = uploadedPayload;
+    } else if (supplierSource === "manual") {
+      payload = {
+        supplier_id: "SUP-MANUAL",
+        supplier_name: manualName,
+        quoted_unit_price: parseFloat(manualQuotedPrice) || 10.50,
+        benchmark_unit_price: (parseFloat(manualQuotedPrice) || 10.50) * 0.9,
+        annual_volume: parseInt(manualVolume) || 10000,
+        supplier_score: 75.0,
+        quality_score: 80.0,
+        delivery_score: 80.0,
+        market_structure: "competitive",
+        switching_cost_level: "medium",
+        has_alternative_supplier: true,
+        alternative_unit_price: (parseFloat(manualQuotedPrice) || 10.50) * 0.95,
+        current_payment_terms_days: 30,
+        target_payment_terms_days: 60,
+      };
+    }
+
     setAnalysisPhase("loading");
 
-    window.setTimeout(() => {
+    try {
+      const result = await generateNegotiationStrategy(payload, instructions);
+      setEvaluationResult(result);
       setAnalysisPhase("revealed");
-      toast.message("Strategy UI complete", {
-        description:
-          "Results containers are ready. Backend integration will populate them in a future phase.",
+      toast.success("Strategy generated successfully.");
+    } catch (error: any) {
+      console.error("Negotiation strategy failed:", error);
+      setAnalysisPhase("idle");
+      toast.error("Generation Failed", {
+        description: error.message || "An error occurred during backend analysis.",
       });
-    }, NEGOTIATION_LOADING_DURATION_MS);
-  }, [supplierSource]);
+    }
+  }, [supplierSource, demoSupplierId, uploadedPayload, instructions, manualName, manualQuotedPrice, manualVolume]);
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-12 pb-12">
@@ -175,6 +195,7 @@ export function NegotiationStrategyPage() {
                 "text/csv": [".csv"],
               }}
               fileTypeLabel="supplier data"
+              onFilesChange={handleJsonFileChange}
             />
           </StepCard>
 
@@ -238,23 +259,18 @@ export function NegotiationStrategyPage() {
 
               {manualExpanded && (
                 <div className="mt-4 grid gap-3">
-                  {MANUAL_FIELDS.map((field) => (
-                    <div
-                      key={field}
-                      className={cn(
-                        field === "Key negotiation priorities" && "sm:col-span-2",
-                      )}
-                    >
-                      <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                        {field}
-                      </label>
-                      <input
-                        type="text"
-                        placeholder={`Enter ${field.toLowerCase()}`}
-                        className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/20"
-                      />
-                    </div>
-                  ))}
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Company Name</label>
+                    <input type="text" value={manualName} onChange={(e) => setManualName(e.target.value)} placeholder="Acme Corp" className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Quoted Unit Price</label>
+                    <input type="text" value={manualQuotedPrice} onChange={(e) => setManualQuotedPrice(e.target.value)} placeholder="10.50" className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Annual Volume</label>
+                    <input type="text" value={manualVolume} onChange={(e) => setManualVolume(e.target.value)} placeholder="10000" className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm" />
+                  </div>
                 </div>
               )}
             </div>
@@ -298,26 +314,117 @@ export function NegotiationStrategyPage() {
       </section>
 
       <AnimatePresence>
-        {analysisPhase === "revealed" && (
+        {analysisPhase === "revealed" && evaluationResult && (
           <ResultsContainer key="negotiation-results" step={4}>
-            {RESULT_SECTIONS.map((section, index) => {
-              const Icon = section.icon;
+            
+            <ResultSection title="Executive Summary" icon={FileText} index={0}>
+              <div className="space-y-4 text-sm leading-relaxed">
+                <div className="grid grid-cols-2 gap-4 rounded-xl bg-muted/30 p-3.5 border border-border">
+                  <div>
+                    <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Leverage</span>
+                    <span className="text-xl font-bold text-foreground capitalize">{evaluationResult.leverage.net_leverage.replace('_', ' ')}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Kraljic Quadrant</span>
+                    <span className="text-xl font-bold text-foreground">{evaluationResult.leverage.kraljic_quadrant}</span>
+                  </div>
+                </div>
+                <p className="text-muted-foreground">{evaluationResult.leverage.leverage_explanation}</p>
+              </div>
+            </ResultSection>
 
-              return (
-                <ResultSection
-                  key={section.id}
-                  title={section.title}
-                  icon={Icon}
-                  index={index}
-                >
-                  <EmptyResults
-                    icon={Icon}
-                    title={section.emptyTitle}
-                    message={section.emptyMessage}
-                  />
-                </ResultSection>
-              );
-            })}
+            <ResultSection title="Negotiation Objectives" icon={Target} index={1}>
+              <ul className="space-y-2 text-xs">
+                {evaluationResult.objectives.non_price_objectives.map((obj, idx) => (
+                  <li key={idx} className="flex items-start gap-2 text-muted-foreground">
+                    <span className="text-primary font-bold mt-0.5">•</span>
+                    <span className="text-foreground">{obj}</span>
+                  </li>
+                ))}
+              </ul>
+            </ResultSection>
+
+            <ResultSection title="Target Price" icon={Flag} index={2}>
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                  <span className="block text-[10px] font-semibold text-primary uppercase tracking-wider">Target Price</span>
+                  <span className="text-xl font-bold text-foreground mt-1 block">${evaluationResult.objectives.target_unit_price}</span>
+                </div>
+                <div className="rounded-xl border border-border bg-muted/20 p-4">
+                  <span className="block text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Stretch Target</span>
+                  <span className="text-xl font-bold text-foreground mt-1 block">${evaluationResult.objectives.stretch_target_price}</span>
+                </div>
+                <div className="rounded-xl border border-border bg-muted/20 p-4">
+                  <span className="block text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Walk Away Price</span>
+                  <span className="text-xl font-bold text-foreground mt-1 block">${evaluationResult.objectives.walk_away_price}</span>
+                </div>
+              </div>
+            </ResultSection>
+
+            <ResultSection title="BATNA" icon={Scale} index={3}>
+              <div className="space-y-3 text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold text-foreground">Strength:</span>
+                  <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground border border-border">
+                    {evaluationResult.batna.batna_strength}
+                  </span>
+                </div>
+                <p className="text-muted-foreground">{evaluationResult.batna.batna_description}</p>
+              </div>
+            </ResultSection>
+
+            <ResultSection title="Concession Strategy" icon={Handshake} index={4}>
+              <div className="space-y-4">
+                {evaluationResult.concession_plan.map((plan, idx) => (
+                  <div key={idx} className="rounded-xl border border-border bg-card p-4 space-y-2 text-xs">
+                    <div className="flex justify-between font-semibold">
+                      <span className="text-red-500">Give: {plan.give_item}</span>
+                      <span className="text-green-500">Get: {plan.get_item}</span>
+                    </div>
+                    <p className="text-muted-foreground">Trigger: {plan.concession_trigger}</p>
+                  </div>
+                ))}
+              </div>
+            </ResultSection>
+
+            <ResultSection title="Talking Points" icon={MessageSquare} index={5}>
+              <ul className="space-y-2 text-xs">
+                {evaluationResult.primary_tactics.map((tactic, idx) => (
+                  <li key={idx} className="flex items-start gap-2 text-muted-foreground">
+                    <span className="text-primary font-bold mt-0.5">•</span>
+                    <span className="text-foreground">{tactic}</span>
+                  </li>
+                ))}
+              </ul>
+            </ResultSection>
+
+            <ResultSection title="Negotiation Plan" icon={ListChecks} index={6}>
+              <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-primary">
+                <span className="font-semibold uppercase tracking-wider block text-[10px] mb-1">Opening Move</span>
+                {evaluationResult.recommended_opening_move}
+              </div>
+            </ResultSection>
+
+            <ResultSection title="Downloads" icon={Download} index={7}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(evaluationResult, null, 2));
+                  const downloadAnchor = document.createElement('a');
+                  downloadAnchor.setAttribute("href", dataStr);
+                  downloadAnchor.setAttribute("download", `negotiation_strategy_${evaluationResult.supplier_id}.json`);
+                  document.body.appendChild(downloadAnchor);
+                  downloadAnchor.click();
+                  downloadAnchor.remove();
+                  toast.success("Downloaded strategy JSON.");
+                }}
+                className="rounded-xl"
+              >
+                <Download className="mr-2 h-4 w-4" />
+                Download Strategy JSON
+              </Button>
+            </ResultSection>
+
           </ResultsContainer>
         )}
       </AnimatePresence>

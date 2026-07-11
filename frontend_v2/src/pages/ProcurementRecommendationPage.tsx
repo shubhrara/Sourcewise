@@ -8,7 +8,6 @@ import {
   Layout,
   ListTodo,
   PenLine,
-  Scale,
   Upload,
 } from "lucide-react";
 import { useCallback, useState } from "react";
@@ -16,7 +15,6 @@ import { toast } from "sonner";
 
 import { AnalysisButton } from "@/components/workflow/AnalysisButton";
 import { AnalysisLoading } from "@/components/workflow/AnalysisLoading";
-import { EmptyResults } from "@/components/workflow/EmptyResults";
 import { PromptBox } from "@/components/workflow/PromptBox";
 import { ResultSection } from "@/components/workflow/ResultSection";
 import { ResultsContainer } from "@/components/workflow/ResultsContainer";
@@ -26,62 +24,118 @@ import { UploadCard } from "@/components/workflow/UploadCard";
 import { WorkflowHeader } from "@/components/workflow/WorkflowHeader";
 import { Button } from "@/components/ui/button";
 import {
-  RECOMMENDATION_LOADING_DURATION_MS,
   RECOMMENDATION_LOADING_MESSAGES,
   type ProcurementAnalysisPhase,
   type ProcurementScenarioSource,
 } from "@/types/procurement-recommendation";
+import { generateProcurementRecommendation } from "@/services/api";
 
-const RESULT_SECTIONS = [
-  {
-    id: "executive-award-summary",
-    title: "Executive Award Summary",
-    icon: Award,
-    emptyTitle: "No summary available",
-    emptyMessage:
-      "Executive summary of the recommended winner and award structure will be shown here.",
+export interface ProcurementRecommendationResponse {
+  metadata: {
+    report_id: string;
+    title: string;
+    category: string;
+    author: string;
+    created_date: string;
+    version: string;
+  };
+  recommendation: {
+    recommended_winner_name: string;
+    recommended_winner_id: string;
+    award_type: string;
+    primary_award_allocation_pct: number;
+    secondary_award_allocation_pct: number;
+    contract_value_usd: number;
+    projected_savings_usd: number;
+    executive_summary_text: string;
+    approval_level_required: string;
+    action_items: string[];
+  };
+  suppliers: any[];
+  markdown_content: string;
+}
+
+const DEMO_RECOMMENDATION_PAYLOAD = {
+  metadata: {
+    report_id: "REP-2026-MICROCHIP",
+    title: "Industrial Microcontroller Sourcing",
+    category: "Direct Materials — Semiconductors",
+    author: "SourceWise AI Procurement Analyst",
+    created_date: "2026-07-07",
+    version: "1.0",
   },
-  {
-    id: "sourcing-context",
-    title: "Sourcing Context",
-    icon: FileText,
-    emptyTitle: "No context details",
-    emptyMessage:
-      "Synthesized sourcing background, scopes, and target boundaries will render after generation.",
-  },
-  {
-    id: "supplier-evaluation-matrix",
-    title: "Supplier Evaluation Matrix",
-    icon: Layout,
-    emptyTitle: "No scorecard breakdown",
-    emptyMessage:
-      "Comprehensive matrix comparing suppliers side-by-side will surface here.",
-  },
-  {
-    id: "detailed-recommendation-rationale",
-    title: "Detailed Rationale & Trade-offs",
-    icon: Scale,
-    emptyTitle: "No recommendation rationale",
-    emptyMessage:
-      "Risk adjustments, commercial savings, and comparative selection rationale will be listed.",
-  },
-  {
-    id: "implementation-roadmap",
-    title: "Next Steps & Roadmap",
-    icon: ListTodo,
-    emptyTitle: "No roadmap outlined",
-    emptyMessage:
-      "Implementation steps, negotiation focus areas, and milestone plan will appear here.",
-  },
-  {
-    id: "downloads",
-    title: "Downloads & Exports",
-    icon: Download,
-    emptyTitle: "No exports available",
-    emptyMessage:
-      "Markdown and HTML report document files will be available for download after analysis.",
-  },
-] as const;
+  suppliers: [
+    {
+      supplier_id: "SUP-001",
+      supplier_name: "Apex Semiconductor Solutions",
+      country: "Taiwan",
+      years_in_business: 15,
+      annual_revenue_usd: 50000000,
+      credit_rating: "A",
+      scorecard_score: 85.0,
+      scorecard_label: "Excellent",
+      rfq_unit_price: 15.50,
+      rfq_total_cost: 1550000,
+      rfq_lead_time_days: 14,
+      rfq_compliance_tier: "Qualified",
+      overall_risk_score: 25.0,
+      overall_risk_rating: "Low",
+      max_risk_severity: "Low",
+      negotiation_target_price: 14.50,
+      negotiation_walk_away: 16.00,
+      net_leverage: "buyer_dominant",
+      kraljic_quadrant: "Leverage",
+      strengths: ["Strong technical capability", "Excellent delivery track record"],
+      weaknesses: ["Slightly higher initial quoted price"],
+    },
+    {
+      supplier_id: "SUP-002",
+      supplier_name: "Vanguard Precision Components",
+      country: "Germany",
+      years_in_business: 20,
+      annual_revenue_usd: 80000000,
+      credit_rating: "AA",
+      scorecard_score: 75.0,
+      scorecard_label: "Acceptable",
+      rfq_unit_price: 18.00,
+      rfq_total_cost: 1800000,
+      rfq_lead_time_days: 21,
+      rfq_compliance_tier: "Qualified",
+      overall_risk_score: 45.0,
+      overall_risk_rating: "Medium",
+      max_risk_severity: "Medium",
+      negotiation_target_price: 16.00,
+      negotiation_walk_away: 18.50,
+      net_leverage: "balanced",
+      kraljic_quadrant: "Strategic",
+      strengths: ["Highest quality rating", "Financially stable"],
+      weaknesses: ["Longer lead times", "Higher price"],
+    },
+    {
+      supplier_id: "SUP-003",
+      supplier_name: "Orient Eastern Electronics",
+      country: "Vietnam",
+      years_in_business: 8,
+      annual_revenue_usd: 15000000,
+      credit_rating: "BBB",
+      scorecard_score: 65.0,
+      scorecard_label: "Requires Improvement",
+      rfq_unit_price: 12.00,
+      rfq_total_cost: 1200000,
+      rfq_lead_time_days: 30,
+      rfq_compliance_tier: "Conditionally Qualified",
+      overall_risk_score: 65.0,
+      overall_risk_rating: "High",
+      max_risk_severity: "High",
+      negotiation_target_price: 11.50,
+      negotiation_walk_away: 13.00,
+      net_leverage: "supplier_dominant",
+      kraljic_quadrant: "Bottleneck",
+      strengths: ["Lowest unit price"],
+      weaknesses: ["High geographical risk", "Poor compliance score"],
+    }
+  ],
+};
 
 export function ProcurementRecommendationPage() {
   const [scenarioSource, setScenarioSource] =
@@ -92,14 +146,33 @@ export function ProcurementRecommendationPage() {
   const [analysisPhase, setAnalysisPhase] =
     useState<ProcurementAnalysisPhase>("idle");
 
+  const [evaluationResult, setEvaluationResult] = useState<ProcurementRecommendationResponse | null>(null);
+  const [uploadedPayload, setUploadedPayload] = useState<any>(null);
+
   // Form states for manual configuration
-  const [reportId, setReportId] = useState("REP-2026-MICROCHIP");
+  const [reportId, setReportId] = useState("REP-2026-MANUAL");
   const [reportTitle, setReportTitle] = useState(
-    "Microcontroller Sourcing Award Recommendation",
+    "Custom Sourcing Award Recommendation",
   );
-  const [category, setCategory] = useState("Direct Materials — Semiconductors");
+  const [category, setCategory] = useState("Direct Materials");
   const [author, setAuthor] = useState("SourceWise AI Procurement Analyst");
   const [version, setVersion] = useState("1.0");
+
+  const handleJsonFileChange = useCallback((files: File[]) => {
+    if (files.length === 0) return;
+    const file = files[0];
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const json = JSON.parse(e.target?.result as string);
+        setUploadedPayload(json);
+        toast.success("JSON Loaded Successfully", { description: file.name });
+      } catch (err) {
+        toast.error("Failed to parse JSON file", { description: String(err) });
+      }
+    };
+    reader.readAsText(file);
+  }, []);
 
   const handleSourceChange = (source: ProcurementScenarioSource) => {
     setScenarioSource(source);
@@ -108,7 +181,7 @@ export function ProcurementRecommendationPage() {
     }
   };
 
-  const handleGenerate = useCallback(() => {
+  const handleGenerate = useCallback(async () => {
     if (!scenarioSource) {
       toast.message("Select sourcing scenario source", {
         description: "Choose how you want to compile sourcing evaluations.",
@@ -116,16 +189,51 @@ export function ProcurementRecommendationPage() {
       return;
     }
 
+    let payload: any = null;
+
+    if (scenarioSource === "demo") {
+      payload = DEMO_RECOMMENDATION_PAYLOAD;
+    } else if (scenarioSource === "upload") {
+      if (!uploadedPayload) {
+        toast.error("File not uploaded", {
+          description: "Please drop a file or browse for it before running analysis.",
+        });
+        return;
+      }
+      payload = uploadedPayload;
+    } else if (scenarioSource === "manual") {
+      payload = {
+        metadata: {
+          report_id: reportId,
+          title: reportTitle,
+          category: category,
+          author: author,
+          version: version,
+          created_date: new Date().toISOString().split('T')[0],
+        },
+        suppliers: DEMO_RECOMMENDATION_PAYLOAD.suppliers, // Use demo suppliers for manual to save time
+      };
+    }
+
     setAnalysisPhase("loading");
 
-    window.setTimeout(() => {
+    try {
+      const result = await generateProcurementRecommendation(
+        payload.metadata,
+        payload.suppliers,
+        instructions
+      );
+      setEvaluationResult(result);
       setAnalysisPhase("revealed");
-      toast.message("Recommendation UI complete", {
-        description:
-          "Report synthesis completed. Backend integration will populate detailed findings in a future phase.",
+      toast.success("Recommendation generated successfully.");
+    } catch (error: any) {
+      console.error("Procurement Recommendation failed:", error);
+      setAnalysisPhase("idle");
+      toast.error("Generation Failed", {
+        description: error.message || "An error occurred during backend analysis.",
       });
-    }, RECOMMENDATION_LOADING_DURATION_MS);
-  }, [scenarioSource]);
+    }
+  }, [scenarioSource, uploadedPayload, instructions, reportId, reportTitle, category, author, version]);
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-12 pb-12">
@@ -155,6 +263,7 @@ export function ProcurementRecommendationPage() {
                 "application/json": [".json"],
               }}
               fileTypeLabel="sourcing files"
+              onFilesChange={handleJsonFileChange}
             />
           </StepCard>
 
@@ -315,26 +424,135 @@ export function ProcurementRecommendationPage() {
       </section>
 
       <AnimatePresence>
-        {analysisPhase === "revealed" && (
+        {analysisPhase === "revealed" && evaluationResult && (
           <ResultsContainer key="rec-results" step={4}>
-            {RESULT_SECTIONS.map((section, index) => {
-              const Icon = section.icon;
+            
+            <ResultSection title="Executive Award Summary" icon={Award} index={0}>
+              <div className="space-y-4 text-sm leading-relaxed">
+                <div className="grid grid-cols-2 gap-4 rounded-xl bg-muted/30 p-4 border border-border text-center">
+                  <div>
+                    <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Primary Winner</span>
+                    <span className="text-xl font-bold text-foreground text-primary">{evaluationResult.recommendation.recommended_winner_name}</span>
+                    <span className="block text-xs font-medium text-muted-foreground mt-1">({evaluationResult.recommendation.primary_award_allocation_pct}% Allocation)</span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Award Type</span>
+                    <span className="text-xl font-bold text-foreground">{evaluationResult.recommendation.award_type}</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4 rounded-xl bg-muted/30 p-4 border border-border text-center">
+                  <div>
+                    <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Total Contract Value</span>
+                    <span className="text-xl font-bold text-foreground">${evaluationResult.recommendation.contract_value_usd.toLocaleString()}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Projected Savings</span>
+                    <span className="text-xl font-bold text-green-500">${evaluationResult.recommendation.projected_savings_usd.toLocaleString()}</span>
+                  </div>
+                </div>
+                <p className="text-muted-foreground bg-primary/5 p-4 rounded-xl border border-primary/20 text-primary">
+                  {evaluationResult.recommendation.executive_summary_text}
+                </p>
+                <div className="flex items-center gap-2 font-semibold">
+                  <span>Approval Required:</span>
+                  <span className="bg-secondary px-3 py-1 rounded-full text-xs border border-border text-secondary-foreground">{evaluationResult.recommendation.approval_level_required}</span>
+                </div>
+              </div>
+            </ResultSection>
 
-              return (
-                <ResultSection
-                  key={section.id}
-                  title={section.title}
-                  icon={Icon}
-                  index={index}
+            <ResultSection title="Sourcing Context" icon={FileText} index={1}>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p><strong className="text-foreground">Report ID:</strong> {evaluationResult.metadata.report_id}</p>
+                <p><strong className="text-foreground">Title:</strong> {evaluationResult.metadata.title}</p>
+                <p><strong className="text-foreground">Category:</strong> {evaluationResult.metadata.category}</p>
+                <p><strong className="text-foreground">Author:</strong> {evaluationResult.metadata.author}</p>
+                <p><strong className="text-foreground">Date:</strong> {evaluationResult.metadata.created_date}</p>
+              </div>
+            </ResultSection>
+
+            <ResultSection title="Supplier Evaluation Matrix" icon={Layout} index={2}>
+              <div className="overflow-x-auto rounded-xl border border-border bg-card">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-muted/50 text-muted-foreground">
+                    <tr>
+                      <th className="px-4 py-3 font-medium">Supplier</th>
+                      <th className="px-4 py-3 font-medium">Scorecard</th>
+                      <th className="px-4 py-3 font-medium">RFQ Price</th>
+                      <th className="px-4 py-3 font-medium">Risk Score</th>
+                      <th className="px-4 py-3 font-medium">Decision</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {evaluationResult.suppliers.map((sup, idx) => (
+                      <tr key={idx} className={sup.procurement_decision === "Award Winner" ? "bg-primary/5" : ""}>
+                        <td className="px-4 py-3 font-medium text-foreground">{sup.supplier_name}</td>
+                        <td className="px-4 py-3">{sup.scorecard_score.toFixed(1)}</td>
+                        <td className="px-4 py-3">${sup.rfq_unit_price.toFixed(2)}</td>
+                        <td className="px-4 py-3">{sup.overall_risk_score.toFixed(1)} ({sup.overall_risk_rating})</td>
+                        <td className="px-4 py-3 font-semibold text-foreground">{sup.procurement_decision}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </ResultSection>
+
+            <ResultSection title="Implementation Roadmap" icon={ListTodo} index={3}>
+              <ul className="space-y-2 text-sm">
+                {evaluationResult.recommendation.action_items.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-3 text-muted-foreground bg-muted/20 p-3 rounded-lg border border-border">
+                    <span className="bg-primary/20 text-primary font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0">{idx + 1}</span>
+                    <span className="mt-0.5">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </ResultSection>
+
+            <ResultSection title="Markdown Report Content" icon={FileText} index={4}>
+               <div className="rounded-xl border border-border bg-muted/10 p-4 font-mono text-[11px] whitespace-pre-wrap max-h-96 overflow-y-auto">
+                 {evaluationResult.markdown_content}
+               </div>
+            </ResultSection>
+
+            <ResultSection title="Downloads & Exports" icon={Download} index={5}>
+              <div className="flex flex-wrap gap-4">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(evaluationResult, null, 2));
+                    const downloadAnchor = document.createElement('a');
+                    downloadAnchor.setAttribute("href", dataStr);
+                    downloadAnchor.setAttribute("download", `procurement_recommendation_${evaluationResult.metadata.report_id}.json`);
+                    document.body.appendChild(downloadAnchor);
+                    downloadAnchor.click();
+                    downloadAnchor.remove();
+                    toast.success("Downloaded report JSON.");
+                  }}
+                  className="rounded-xl"
                 >
-                  <EmptyResults
-                    icon={Icon}
-                    title={section.emptyTitle}
-                    message={section.emptyMessage}
-                  />
-                </ResultSection>
-              );
-            })}
+                  <Download className="mr-2 h-4 w-4" />
+                  Download Data (JSON)
+                </Button>
+                <Button
+                  variant="default"
+                  onClick={() => {
+                    const dataStr = "data:text/markdown;charset=utf-8," + encodeURIComponent(evaluationResult.markdown_content);
+                    const downloadAnchor = document.createElement('a');
+                    downloadAnchor.setAttribute("href", dataStr);
+                    downloadAnchor.setAttribute("download", `procurement_report_${evaluationResult.metadata.report_id}.md`);
+                    document.body.appendChild(downloadAnchor);
+                    downloadAnchor.click();
+                    downloadAnchor.remove();
+                    toast.success("Downloaded Markdown Report.");
+                  }}
+                  className="rounded-xl"
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Download Report (MD)
+                </Button>
+              </div>
+            </ResultSection>
+
           </ResultsContainer>
         )}
       </AnimatePresence>

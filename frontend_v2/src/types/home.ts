@@ -57,7 +57,7 @@ export const WORKFLOWS: WorkflowDefinition[] = [
   },
   {
     id: "negotiation-advisor",
-    title: "Negotiation Advisor",
+    title: "Negotiation Strategy",
     description:
       "Develop leverage insights, pricing objectives, and structured concession strategies.",
     path: "/negotiation-strategy",

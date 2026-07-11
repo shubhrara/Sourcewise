@@ -7,6 +7,15 @@ from pathlib import Path
 from typing import Any, Optional
 from pydantic import BaseModel
 
+from dotenv import load_dotenv
+
+# Load environment variables from .env file if present
+load_dotenv()
+
+# Minimal fix: Ensure GEMINI_API_KEY is set for ADK 2.3.0 and google-genai
+if not os.environ.get("GEMINI_API_KEY") and os.environ.get("GOOGLE_API_KEY"):
+    os.environ["GEMINI_API_KEY"] = os.environ["GOOGLE_API_KEY"]
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -30,6 +39,7 @@ from agents.supplier_agent import run_combined_supplier_evaluation
 from agents.rfq_agent import run_rfq_comparison
 from agents.risk_agent import run_risk_comparison
 from agents.negotiation_agent import run_negotiation_strategy
+from agents.recommendation_agent import run_procurement_report
 
 app = FastAPI(
     title="SourceWise AI Analyst Backend API",
@@ -377,7 +387,166 @@ async def evaluate_negotiation(request: NegotiationStrategyRequest):
     return tool_result
 
 
+class ProcurementRecommendationRequest(BaseModel):
+    metadata: dict[str, Any]
+    suppliers: list[dict[str, Any]]
+    instructions: Optional[str] = None
+
+@app.post("/api/procurement-recommendation")
+async def evaluate_procurement_recommendation(request: ProcurementRecommendationRequest):
+    metadata = request.metadata
+    suppliers = request.suppliers
+    instructions = request.instructions or ""
+    
+    session_id = f"rec-{uuid.uuid4()}"
+    logger.info(f"Starting Procurement Recommendation session: {session_id}")
+    
+    prompt = (
+        f"Please perform a procurement recommendation report using the provided supplier evaluations. "
+        f"Instructions: {instructions if instructions else 'Synthesise findings into final award recommendations.'}\n\n"
+        f"Metadata:\n{json.dumps(metadata)}\n\n"
+        f"Suppliers Data:\n{json.dumps(suppliers)}"
+    )
+    
+    tool_result: Optional[dict[str, Any]] = None
+    
+    try:
+        await session_service.create_session(
+            app_name="SourceWise",
+            user_id="api-user",
+            session_id=session_id
+        )
+        
+        runner = Runner(
+            app_name="SourceWise",
+            agent=orchestrator_agent,
+            session_service=session_service,
+            artifact_service=artifact_service
+        )
+        
+        user_message = types.Content(
+            role="user",
+            parts=[types.Part.from_text(text=prompt)]
+        )
+        
+        logger.info("Executing orchestrator_agent via ADK Runner...")
+        async for event in runner.run_async(
+            user_id="api-user",
+            session_id=session_id,
+            new_message=user_message
+        ):
+            if hasattr(event, "get_function_responses"):
+                responses = event.get_function_responses()
+                for r in responses:
+                    logger.info(f"Captured tool response: {r.name}")
+                    if r.name == "run_procurement_report":
+                        tool_result = r.response
+                        break
+            
+            if hasattr(event, "error_code") and event.error_code:
+                raise RuntimeError(f"ADK Execution Error: {event.error_message}")
+                
+    except Exception as e:
+        logger.warning(f"ADK Orchestrator run failed or bypassed. Error: {e}")
+        logger.info("Falling back to direct Python skill call...")
+        tool_result = None
+        
+    if not tool_result:
+        try:
+            logger.info("Running deterministic run_procurement_report fallback...")
+            tool_result = run_procurement_report(
+                metadata=metadata,
+                suppliers=suppliers
+            )
+            logger.info("Direct Python skill Procurement Recommendation completed successfully.")
+        except Exception as e:
+            logger.error(f"Fallback execution failed: {e}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"Procurement Recommendation failed in both Orchestrator and Fallback mode: {str(e)}"
+            )
+            
+    return tool_result
+
+
+# ---------------------------------------------------------------------------
+# Homepage free-text chat endpoint
+# Thin forwarder — no routing logic here. The orchestrator decides which
+# specialist agent(s) to invoke based on its system prompt.
+# ---------------------------------------------------------------------------
+
+class ChatRequest(BaseModel):
+    prompt: str
+
+@app.post("/api/chat")
+async def chat(request: ChatRequest):
+    session_id = f"chat-{uuid.uuid4()}"
+    logger.info(f"[/api/chat] New session: {session_id}")
+    logger.info(f"[/api/chat] Prompt: {request.prompt[:200]}...")
+
+    try:
+        await session_service.create_session(
+            app_name="SourceWise",
+            user_id="api-user",
+            session_id=session_id,
+        )
+
+        runner = Runner(
+            app_name="SourceWise",
+            agent=orchestrator_agent,
+            session_service=session_service,
+            artifact_service=artifact_service,
+        )
+
+        user_message = types.Content(
+            role="user",
+            parts=[types.Part.from_text(text=request.prompt)],
+        )
+
+        final_text = ""
+        agent_path: list[str] = []
+
+        logger.info("[/api/chat] Executing orchestrator_agent via ADK Runner...")
+        async for event in runner.run_async(
+            user_id="api-user",
+            session_id=session_id,
+            new_message=user_message,
+        ):
+            # Track which agents participated
+            author = getattr(event, "author", None)
+            if author and author not in agent_path:
+                agent_path.append(author)
+
+            # Collect text content from events
+            if hasattr(event, "content") and event.content and event.content.parts:
+                for part in event.content.parts:
+                    if hasattr(part, "text") and part.text:
+                        final_text = part.text  # keep overwriting — last text wins
+
+            if hasattr(event, "error_code") and event.error_code:
+                raise RuntimeError(f"ADK Execution Error: {event.error_message}")
+
+        logger.info(f"[/api/chat] Agent path: {' → '.join(agent_path)}")
+        logger.info(f"[/api/chat] Response length: {len(final_text)} chars")
+
+        if not final_text:
+            raise HTTPException(
+                status_code=502,
+                detail="Orchestrator did not produce a text response.",
+            )
+
+        return {"response": final_text, "agent_path": agent_path}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"[/api/chat] Error: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 if __name__ == "__main__":
     import uvicorn
-    # Start the server on port 8000
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    _port = int(os.environ.get("PORT", 8000))
+    logger.info(f"Starting SourceWise backend on port {_port}")
+    # Force reload of prompts
+    uvicorn.run(app, host="0.0.0.0", port=_port)
