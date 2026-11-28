@@ -1,0 +1,68 @@
+# SourceWise on Render — one web service, one URL, one persistent disk.
+#
+# Why a single service: the FastAPI app serves both the API (`/api/*`) and the
+# built React bundle (`/`), so the browser is always same-origin. That removes a
+# static-site deploy, CORS wiring and a build-time API URL, which is the whole
+# difference between "works" and "works after three settings are corrected".
+#
+# The disk is what makes evaluation history and provenance survive a restart or
+# a redeploy: the checkout under /opt/render/project/src is rebuilt every time,
+# so SOURCEWISE_DB_PATH points at the mount instead.
+#
+# Deploy: Render Dashboard -> New -> Blueprint -> pick this repo/branch (main) -> Apply.
+# It prompts for GROQ_API_KEY (marked sync:false). Nothing else is manual.
+
+services:
+  - type: web
+    name: sourcewise
+    runtime: python
+    plan: starter # required for a persistent disk; the free plan has an ephemeral filesystem
+    region: singapore # closest Render region for India-based demos
+    branch: main
+    buildCommand: bash scripts/render_build.sh
+    startCommand: bash scripts/render_start.sh
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: sourcewise-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+
+      # --- Provider: Groq, with Gemini still selectable -----------------------
+      - key: SOURCEWISE_PROVIDER
+        value: groq
+      - key: SOURCEWISE_MODEL
+        value: openai/gpt-oss-120b
+      - key: SOURCEWISE_LLM_ENABLED
+        value: "true"
+
+      # Groq's free tier is 8k tokens/minute and one orchestrator turn is ~6.5k,
+      # so a single retry inside the same minute cannot succeed. These match the
+      # values verified locally: up to 3 attempts with a 45s ladder (long enough
+      # for the token window to drain) and a 600s cap.
+      - key: SOURCEWISE_LLM_MAX_ATTEMPTS
+        value: "3"
+      - key: SOURCEWISE_LLM_BACKOFF_SECONDS
+        value: "45"
+      - key: SOURCEWISE_LLM_TIMEOUT_SECONDS
+        value: "600"
+      - key: SOURCEWISE_GROQ_TPM
+        value: "8000"
+      - key: SOURCEWISE_GROQ_RPM
+        value: "30"
+
+      # --- Persistence -------------------------------------------------------
+      - key: SOURCEWISE_DB_PATH
+        value: /var/data/sourcewise.db
+
+      # --- Intake ------------------------------------------------------------
+      - key: SOURCEWISE_MAX_UPLOAD_BYTES
+        value: "10485760"
+
+      # Entered once in the Render Dashboard. Never committed, never sent to the
+      # browser: only the backend reads it.
+      - key: GROQ_API_KEY
+        sync: false

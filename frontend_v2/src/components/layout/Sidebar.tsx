@@ -55,7 +55,7 @@ export function Sidebar() {
       </nav>
 
       <div className="px-6 py-4">
-        <p className="text-xs text-slate-500">v2.0 — Phase 1</p>
+        <p className="text-xs text-slate-500">v2.1 — Phase 2</p>
       </div>
     </aside>
   );

@@ -26,10 +26,16 @@ export function UploadCard({
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       onFilesChange?.(acceptedFiles);
-      toast.message("Upload received", {
-        description:
-          "File processing will be connected in a future phase. No data was analyzed.",
-      });
+      // This used to announce "processing will be connected in a future phase",
+      // which was untrue once parsing worked and actively misled the user about
+      // whether their file had been read.
+      const names = acceptedFiles.map((file) => file.name).join(", ");
+      toast.message(
+        acceptedFiles.length > 1
+          ? `${acceptedFiles.length} files selected`
+          : "File selected",
+        { description: names },
+      );
     },
     [onFilesChange],
   );

@@ -1,8 +1,6 @@
 import { motion } from "framer-motion";
 import {
   AppWindow,
-  BookOpen,
-  ExternalLink,
   Info,
   Laptop,
   Moon,
@@ -15,6 +13,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useTheme } from "@/context/ThemeProvider";
+import { getHealth, type HealthResponse } from "@/services/api";
 
 export function SettingsPage() {
   const { setTheme } = useTheme();
@@ -67,34 +66,32 @@ export function SettingsPage() {
     });
   };
 
-  const handleSave = () => {
-    toast.success("Settings saved successfully", {
-      description: "Your local preferences have been updated.",
-    });
-  };
+  // Live backend status. This replaced a hardcoded "Simulated Agent Mode"
+  // badge, which claimed something about the backend that nothing verified.
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [healthError, setHealthError] = useState<string | null>(null);
 
-  const docLinks = [
-    {
-      title: "Supplier Sourcing Guidelines",
-      description: "Standard operating procedures for evaluating supplier capability.",
-      url: "#",
-    },
-    {
-      title: "RFQ Analysis Compliance Manual",
-      description: "Commercial evaluation criteria and compliance guidelines.",
-      url: "#",
-    },
-    {
-      title: "Sourcing Risk Assessment Framework",
-      description: "Learn about the ten dimensions of supplier and geographic risk.",
-      url: "#",
-    },
-    {
-      title: "Negotiation Strategy Playbook",
-      description: "Best practices for BATNA analysis and give-get concessions.",
-      url: "#",
-    },
-  ];
+  useEffect(() => {
+    let cancelled = false;
+    getHealth()
+      .then((data) => {
+        if (!cancelled) {
+          setHealth(data);
+          setHealthError(null);
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setHealth(null);
+          setHealthError(
+            error instanceof Error ? error.message : "Backend unreachable",
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 pb-12">
@@ -242,53 +239,56 @@ export function SettingsPage() {
 
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Application Version</span>
-              <span className="font-medium text-foreground bg-muted px-2.5 py-0.5 rounded-full">v2.0 — Phase 1</span>
+              <span className="font-medium text-foreground bg-muted px-2.5 py-0.5 rounded-full">v2.1 — Phase 2</span>
             </div>
 
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Backend Connection</span>
-              <span className="flex items-center gap-1.5 font-medium text-blue-600 dark:text-blue-400">
-                <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
-                Simulated Agent Mode
-              </span>
+              {health ? (
+                <span className="flex items-center gap-1.5 font-medium text-green-600 dark:text-green-400">
+                  <span className="h-2 w-2 rounded-full bg-green-500" />
+                  Connected · {health.model}
+                </span>
+              ) : healthError ? (
+                <span className="flex items-center gap-1.5 font-medium text-destructive">
+                  <span className="h-2 w-2 rounded-full bg-destructive" />
+                  {healthError}
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5 font-medium text-muted-foreground">
+                  <span className="h-2 w-2 rounded-full bg-muted-foreground animate-pulse" />
+                  Checking…
+                </span>
+              )}
             </div>
+
+            {health && (
+              <div className="space-y-1.5 rounded-xl border border-border/60 bg-muted/10 p-3 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Persisted runs</span>
+                  <span className="font-medium text-foreground">
+                    {health.execution.total_runs}
+                  </span>
+                </div>
+                {Object.entries(health.execution.by_execution_path).length === 0 && (
+                  <p className="text-[11px] text-muted-foreground">
+                    No analyses recorded yet.
+                  </p>
+                )}
+                {Object.entries(health.execution.by_execution_path).map(
+                  ([path, count]) => (
+                    <div key={path} className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {path}
+                      </span>
+                      <span className="text-foreground">{count}</span>
+                    </div>
+                  ),
+                )}
+              </div>
+            )}
           </motion.div>
 
-          {/* Documentation Links */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.3 }}
-            className="rounded-2xl border border-border bg-card p-6 shadow-sm"
-          >
-            <h2 className="flex items-center gap-2 font-semibold text-foreground mb-3">
-              <BookOpen className="h-4.5 w-4.5 text-primary" />
-              Documentation Reference
-            </h2>
-            <div className="space-y-3">
-              {docLinks.map((doc, index) => (
-                <a
-                  key={index}
-                  href={doc.url}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    toast.info("Documentation coming soon", {
-                      description: `Reference for "${doc.title}" will be added to the manual library.`,
-                    });
-                  }}
-                  className="group block rounded-xl border border-border/50 bg-muted/10 p-3 hover:bg-primary/5 hover:border-primary/20 transition-all"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-                      {doc.title}
-                    </span>
-                    <ExternalLink className="h-3 w-3 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                  <p className="mt-1 text-[11px] leading-normal text-muted-foreground">{doc.description}</p>
-                </a>
-              ))}
-            </div>
-          </motion.div>
         </div>
       </div>
 
@@ -305,9 +305,9 @@ export function SettingsPage() {
           Reset UI Preferences
         </Button>
 
-        <Button onClick={handleSave} className="rounded-xl px-6 text-xs font-medium">
-          Save Settings
-        </Button>
+        <span className="text-[11px] text-muted-foreground">
+          Preferences apply immediately and are stored in this browser.
+        </span>
       </div>
     </div>
   );

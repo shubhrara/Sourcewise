@@ -28,7 +28,10 @@ import {
   type ProcurementAnalysisPhase,
   type ProcurementScenarioSource,
 } from "@/types/procurement-recommendation";
-import { generateProcurementRecommendation } from "@/services/api";
+import {
+  extractDocument,
+  generateProcurementRecommendation,
+} from "@/services/api";
 
 export interface ProcurementRecommendationResponse {
   metadata: {
@@ -158,9 +161,70 @@ export function ProcurementRecommendationPage() {
   const [author, setAuthor] = useState("SourceWise AI Procurement Analyst");
   const [version, setVersion] = useState("1.0");
 
-  const handleJsonFileChange = useCallback((files: File[]) => {
+  // Manual mode used to borrow the demo supplier list, which meant a "manual"
+  // report was silently built from sample data. These rows are the real input.
+  type ManualSupplierRow = {
+    key: string;
+    supplier_name: string;
+    country: string;
+    scorecard_score: string;
+    rfq_unit_price: string;
+    overall_risk_score: string;
+    negotiation_target_price: string;
+  };
+
+  const EMPTY_ROW = (suffix: string): ManualSupplierRow => ({
+    key: `SUP-${suffix}`,
+    supplier_name: "",
+    country: "",
+    scorecard_score: "",
+    rfq_unit_price: "",
+    overall_risk_score: "",
+    negotiation_target_price: "",
+  });
+
+  const [manualRows, setManualRows] = useState<ManualSupplierRow[]>([
+    EMPTY_ROW("A"),
+    EMPTY_ROW("B"),
+  ]);
+
+  const updateManualRow = (
+    key: string,
+    field: keyof Omit<ManualSupplierRow, "key">,
+    value: string,
+  ) => {
+    setManualRows((rows) =>
+      rows.map((row) => (row.key === key ? { ...row, [field]: value } : row)),
+    );
+  };
+
+  const handleJsonFileChange = useCallback(async (files: File[]) => {
     if (files.length === 0) return;
     const file = files[0];
+    const isPdf =
+      file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+
+    if (isPdf) {
+      try {
+        const extracted = await extractDocument(file, "proposal");
+        // A proposal document carries report metadata plus one row per supplier.
+        setUploadedPayload({
+          metadata: extracted.metadata,
+          suppliers: extracted.records,
+        });
+        toast.success("Proposal PDF read by the backend", {
+          description: `${extracted.record_count} supplier row(s)${
+            extracted.warnings.length ? ` — ${extracted.warnings[0]}` : ""
+          }`,
+        });
+      } catch (err) {
+        toast.error("Could not read proposal PDF", {
+          description: err instanceof Error ? err.message : String(err),
+        });
+      }
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
@@ -202,6 +266,38 @@ export function ProcurementRecommendationPage() {
       }
       payload = uploadedPayload;
     } else if (scenarioSource === "manual") {
+      const selected = manualRows.filter((row) => row.supplier_name.trim() !== "");
+      if (selected.length === 0) {
+        toast.error("No suppliers entered", {
+          description: "Add at least one evaluated supplier before compiling the report.",
+        });
+        return;
+      }
+
+      const suppliers = selected.map((row) => ({
+        supplier_id: row.key,
+        supplier_name: row.supplier_name.trim(),
+        country: row.country.trim() || "Unknown",
+        scorecard_score:
+          row.scorecard_score.trim() === "" ? NaN : Number(row.scorecard_score),
+        rfq_unit_price: Number(row.rfq_unit_price) || 0,
+        overall_risk_score: Number(row.overall_risk_score) || 0,
+        negotiation_target_price: Number(row.negotiation_target_price) || 0,
+      }));
+
+      const invalid = suppliers.find(
+        (row) =>
+          !Number.isFinite(row.scorecard_score) ||
+          row.scorecard_score < 0 ||
+          row.scorecard_score > 100,
+      );
+      if (invalid) {
+        toast.error("Scorecard score required", {
+          description: `${invalid.supplier_name} needs a scorecard score between 0 and 100.`,
+        });
+        return;
+      }
+
       payload = {
         metadata: {
           report_id: reportId,
@@ -211,7 +307,7 @@ export function ProcurementRecommendationPage() {
           version: version,
           created_date: new Date().toISOString().split('T')[0],
         },
-        suppliers: DEMO_RECOMMENDATION_PAYLOAD.suppliers, // Use demo suppliers for manual to save time
+        suppliers,
       };
     }
 
@@ -233,7 +329,7 @@ export function ProcurementRecommendationPage() {
         description: error.message || "An error occurred during backend analysis.",
       });
     }
-  }, [scenarioSource, uploadedPayload, instructions, reportId, reportTitle, category, author, version]);
+  }, [scenarioSource, uploadedPayload, instructions, reportId, reportTitle, category, author, version, manualRows]);
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-12 pb-12">
@@ -261,8 +357,9 @@ export function ProcurementRecommendationPage() {
               label="Drop sourcing files here"
               accept={{
                 "application/json": [".json"],
+                "application/pdf": [".pdf"],
               }}
-              fileTypeLabel="sourcing files"
+              fileTypeLabel="sourcing files (JSON or PDF)"
               onFilesChange={handleJsonFileChange}
             />
           </StepCard>
@@ -381,6 +478,90 @@ export function ProcurementRecommendationPage() {
                       />
                     </div>
                   </div>
+
+                  <div className="space-y-3 border-t border-border pt-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-muted-foreground">
+                        Evaluated suppliers
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setManualRows((rows) => [...rows, EMPTY_ROW(String.fromCharCode(65 + rows.length))])}
+                        className="text-[11px] font-semibold text-primary hover:underline"
+                      >
+                        + Add supplier
+                      </button>
+                    </div>
+
+                    {manualRows.map((row) => (
+                      <div
+                        key={row.key}
+                        className="space-y-2 rounded-lg border border-border bg-card p-3"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[10px] text-muted-foreground">{row.key}</span>
+                          {manualRows.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setManualRows((rows) => rows.filter((r) => r.key !== row.key))
+                              }
+                              className="text-[11px] text-destructive hover:underline"
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </div>
+                        <input
+                          type="text"
+                          value={row.supplier_name}
+                          onChange={(e) => updateManualRow(row.key, "supplier_name", e.target.value)}
+                          placeholder="Supplier name"
+                          className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={row.country}
+                            onChange={(e) => updateManualRow(row.key, "country", e.target.value)}
+                            placeholder="Country"
+                            className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground"
+                          />
+                          <input
+                            type="text"
+                            value={row.scorecard_score}
+                            onChange={(e) => updateManualRow(row.key, "scorecard_score", e.target.value)}
+                            placeholder="Scorecard score (0-100)"
+                            className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground"
+                          />
+                          <input
+                            type="text"
+                            value={row.rfq_unit_price}
+                            onChange={(e) => updateManualRow(row.key, "rfq_unit_price", e.target.value)}
+                            placeholder="RFQ unit price"
+                            className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground"
+                          />
+                          <input
+                            type="text"
+                            value={row.overall_risk_score}
+                            onChange={(e) => updateManualRow(row.key, "overall_risk_score", e.target.value)}
+                            placeholder="Risk score (0-100)"
+                            className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground"
+                          />
+                          <input
+                            type="text"
+                            value={row.negotiation_target_price}
+                            onChange={(e) => updateManualRow(row.key, "negotiation_target_price", e.target.value)}
+                            placeholder="Negotiation target price"
+                            className="col-span-2 w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    <p className="text-[11px] leading-normal text-muted-foreground">
+                      Only these entered figures reach the report. No sample data is mixed in.
+                    </p>
+                  </div>
                 </div>
               )}
             </div>
@@ -425,7 +606,11 @@ export function ProcurementRecommendationPage() {
 
       <AnimatePresence>
         {analysisPhase === "revealed" && evaluationResult && (
-          <ResultsContainer key="rec-results" step={4}>
+          <ResultsContainer
+            key="rec-results"
+            step={4}
+            meta={(evaluationResult as { _meta?: any } | null)?._meta}
+          >
             
             <ResultSection title="Executive Award Summary" icon={Award} index={0}>
               <div className="space-y-4 text-sm leading-relaxed">

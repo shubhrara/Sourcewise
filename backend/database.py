@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from pathlib import Path
 from typing import Generator
@@ -5,8 +6,15 @@ from contextlib import contextmanager
 
 # Determine the base directory and db path
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_DIR = BASE_DIR / "data"
-DB_PATH = DB_DIR / "sourcewise.db"
+
+# ``SOURCEWISE_DB_PATH`` relocates the catalogue *and* the run history, which is
+# what a host with a persistent disk needs: the checkout is rebuilt on every
+# deploy, so a database stored next to the source would be thrown away. The
+# default stays ``data/sourcewise.db`` so local development and the test suite
+# are unchanged.
+DEFAULT_DB_PATH: Path = BASE_DIR / "data" / "sourcewise.db"
+DB_PATH: Path = Path(os.environ.get("SOURCEWISE_DB_PATH") or DEFAULT_DB_PATH)
+DB_DIR: Path = DB_PATH.parent
 
 @contextmanager
 def get_db_connection() -> Generator[sqlite3.Connection, None, None]:

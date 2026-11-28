@@ -84,9 +84,19 @@ export function NegotiationStrategyPage() {
   const [evaluationResult, setEvaluationResult] = useState<NegotiationStrategyResponse | null>(null);
   const [uploadedPayload, setUploadedPayload] = useState<any>(null);
 
-  const [manualName, setManualName] = useState("Acme Corp");
-  const [manualQuotedPrice, setManualQuotedPrice] = useState("10.50");
-  const [manualVolume, setManualVolume] = useState("10000");
+  const [manualName, setManualName] = useState("");
+  const [manualQuotedPrice, setManualQuotedPrice] = useState("");
+  const [manualBenchmark, setManualBenchmark] = useState("");
+  const [manualVolume, setManualVolume] = useState("");
+  const [manualSupplierScore, setManualSupplierScore] = useState("");
+  const [manualQualityScore, setManualQualityScore] = useState("");
+  const [manualDeliveryScore, setManualDeliveryScore] = useState("");
+  const [manualMarketStructure, setManualMarketStructure] = useState("competitive");
+  const [manualSwitchingCost, setManualSwitchingCost] = useState("medium");
+  const [manualHasAlternative, setManualHasAlternative] = useState(true);
+  const [manualAlternativePrice, setManualAlternativePrice] = useState("");
+  const [manualCurrentTerms, setManualCurrentTerms] = useState("30");
+  const [manualTargetTerms, setManualTargetTerms] = useState("60");
 
   const handleJsonFileChange = useCallback((files: File[]) => {
     if (files.length === 0) return;
@@ -132,21 +142,73 @@ export function NegotiationStrategyPage() {
       }
       payload = uploadedPayload;
     } else if (supplierSource === "manual") {
+      // Every figure below comes from the form. Nothing is defaulted or derived
+      // silently, because a target price computed from an invented benchmark
+      // would look exactly like a real recommendation.
+      const quoted = Number(manualQuotedPrice);
+      const benchmark = Number(manualBenchmark);
+      const volume = Number(manualVolume);
+      const scores = [
+        Number(manualSupplierScore),
+        Number(manualQualityScore),
+        Number(manualDeliveryScore),
+      ];
+
+      if (!manualName.trim()) {
+        toast.error("Company name required", {
+          description: "Enter the supplier name for this negotiation.",
+        });
+        return;
+      }
+      if (!Number.isFinite(quoted) || quoted <= 0) {
+        toast.error("Quoted unit price required", {
+          description: "Enter the unit price the supplier actually quoted.",
+        });
+        return;
+      }
+      if (!Number.isFinite(benchmark) || benchmark <= 0) {
+        toast.error("Benchmark price required", {
+          description: "Enter the market benchmark used to judge the quote.",
+        });
+        return;
+      }
+      if (!Number.isFinite(volume) || volume <= 0) {
+        toast.error("Annual volume required", {
+          description: "Enter the annual volume in units.",
+        });
+        return;
+      }
+      if (scores.some((value) => !Number.isFinite(value) || value < 0 || value > 100)) {
+        toast.error("Supplier scores required", {
+          description: "Supplier, quality and delivery scores must be between 0 and 100.",
+        });
+        return;
+      }
+
+      const alternativePrice = Number(manualAlternativePrice);
+      if (manualHasAlternative && (!Number.isFinite(alternativePrice) || alternativePrice <= 0)) {
+        toast.error("Alternative price required", {
+          description: "Enter the alternative supplier's unit price, or clear the alternative option.",
+        });
+        return;
+      }
+
       payload = {
         supplier_id: "SUP-MANUAL",
-        supplier_name: manualName,
-        quoted_unit_price: parseFloat(manualQuotedPrice) || 10.50,
-        benchmark_unit_price: (parseFloat(manualQuotedPrice) || 10.50) * 0.9,
-        annual_volume: parseInt(manualVolume) || 10000,
-        supplier_score: 75.0,
-        quality_score: 80.0,
-        delivery_score: 80.0,
-        market_structure: "competitive",
-        switching_cost_level: "medium",
-        has_alternative_supplier: true,
-        alternative_unit_price: (parseFloat(manualQuotedPrice) || 10.50) * 0.95,
-        current_payment_terms_days: 30,
-        target_payment_terms_days: 60,
+        supplier_name: manualName.trim(),
+        quoted_unit_price: quoted,
+        benchmark_unit_price: benchmark,
+        annual_volume: volume,
+        total_contract_value: quoted * volume,
+        supplier_score: scores[0],
+        quality_score: scores[1],
+        delivery_score: scores[2],
+        market_structure: manualMarketStructure,
+        switching_cost_level: manualSwitchingCost,
+        has_alternative_supplier: manualHasAlternative,
+        alternative_unit_price: manualHasAlternative ? alternativePrice : 0,
+        current_payment_terms_days: Number(manualCurrentTerms) || 0,
+        target_payment_terms_days: Number(manualTargetTerms) || 0,
       };
     }
 
@@ -164,7 +226,25 @@ export function NegotiationStrategyPage() {
         description: error.message || "An error occurred during backend analysis.",
       });
     }
-  }, [supplierSource, demoSupplierId, uploadedPayload, instructions, manualName, manualQuotedPrice, manualVolume]);
+  }, [
+    supplierSource,
+    demoSupplierId,
+    uploadedPayload,
+    instructions,
+    manualName,
+    manualQuotedPrice,
+    manualBenchmark,
+    manualVolume,
+    manualSupplierScore,
+    manualQualityScore,
+    manualDeliveryScore,
+    manualMarketStructure,
+    manualSwitchingCost,
+    manualHasAlternative,
+    manualAlternativePrice,
+    manualCurrentTerms,
+    manualTargetTerms,
+  ]);
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-12 pb-12">
@@ -192,7 +272,6 @@ export function NegotiationStrategyPage() {
               label="Drop supplier data here"
               accept={{
                 "application/json": [".json"],
-                "text/csv": [".csv"],
               }}
               fileTypeLabel="supplier data"
               onFilesChange={handleJsonFileChange}
@@ -268,8 +347,64 @@ export function NegotiationStrategyPage() {
                     <input type="text" value={manualQuotedPrice} onChange={(e) => setManualQuotedPrice(e.target.value)} placeholder="10.50" className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm" />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Annual Volume</label>
+                    <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Market Benchmark Unit Price</label>
+                    <input type="text" value={manualBenchmark} onChange={(e) => setManualBenchmark(e.target.value)} placeholder="9.80" className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Annual Volume (units)</label>
                     <input type="text" value={manualVolume} onChange={(e) => setManualVolume(e.target.value)} placeholder="10000" className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm" />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Supplier Score</label>
+                      <input type="text" value={manualSupplierScore} onChange={(e) => setManualSupplierScore(e.target.value)} placeholder="75" className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Quality</label>
+                      <input type="text" value={manualQualityScore} onChange={(e) => setManualQualityScore(e.target.value)} placeholder="80" className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Delivery</label>
+                      <input type="text" value={manualDeliveryScore} onChange={(e) => setManualDeliveryScore(e.target.value)} placeholder="80" className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Market Structure</label>
+                      <select value={manualMarketStructure} onChange={(e) => setManualMarketStructure(e.target.value)} className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm">
+                        <option value="competitive">Competitive</option>
+                        <option value="oligopoly">Oligopoly</option>
+                        <option value="monopoly">Monopoly</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Switching Cost</label>
+                      <select value={manualSwitchingCost} onChange={(e) => setManualSwitchingCost(e.target.value)} className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                      </select>
+                    </div>
+                  </div>
+                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <input type="checkbox" checked={manualHasAlternative} onChange={(e) => setManualHasAlternative(e.target.checked)} className="h-4 w-4 rounded border-border text-primary" />
+                    A qualified alternative supplier exists
+                  </label>
+                  {manualHasAlternative && (
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Alternative Supplier Unit Price</label>
+                      <input type="text" value={manualAlternativePrice} onChange={(e) => setManualAlternativePrice(e.target.value)} placeholder="10.00" className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm" />
+                    </div>
+                  )}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Current Terms (days)</label>
+                      <input type="text" value={manualCurrentTerms} onChange={(e) => setManualCurrentTerms(e.target.value)} placeholder="30" className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Target Terms (days)</label>
+                      <input type="text" value={manualTargetTerms} onChange={(e) => setManualTargetTerms(e.target.value)} placeholder="60" className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm" />
+                    </div>
                   </div>
                 </div>
               )}
@@ -315,7 +450,11 @@ export function NegotiationStrategyPage() {
 
       <AnimatePresence>
         {analysisPhase === "revealed" && evaluationResult && (
-          <ResultsContainer key="negotiation-results" step={4}>
+          <ResultsContainer
+            key="negotiation-results"
+            step={4}
+            meta={(evaluationResult as { _meta?: any } | null)?._meta}
+          >
             
             <ResultSection title="Executive Summary" icon={FileText} index={0}>
               <div className="space-y-4 text-sm leading-relaxed">

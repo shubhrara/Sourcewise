@@ -7,10 +7,17 @@ Handles supplier profiling, capability evaluation, comparison, and scoring.
 
 from __future__ import annotations
 
+import logging
+import sys
 from pathlib import Path
 from typing import Any
 
 from google.adk.agents import LlmAgent
+from google.adk.tools.mcp_tool.mcp_toolset import MCPToolset
+from google.adk.tools.mcp_tool.mcp_session_manager import StdioConnectionParams
+
+from backend.llm_models import build_agent_model
+from mcp import StdioServerParameters
 from utils.prompt_loader import load_prompt
 from utils.skill_loader import (
     build_skill_catalog,
@@ -36,6 +43,46 @@ _PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
 _PROMPT_PATH: Path = _PROJECT_ROOT / "prompts" / "agents" / "supplier_agent_prompt.md"
 _SKILLS_DIR: Path = _PROJECT_ROOT / "skills"
 
+logger = logging.getLogger("sourcewise.supplier_agent")
+
+# Read-only MCP tools the Supplier Agent may call. Only the catalogue lookup
+# tools are exposed, so the agent cannot mutate data through MCP.
+_MCP_TOOL_FILTER: list[str] = [
+    "search_suppliers",
+    "search_suppliers_for_procurement",
+    "get_supplier",
+    "get_supplier_products",
+    "get_supplier_certifications",
+    "get_supplier_procurement_inputs",
+]
+
+
+def _build_supplier_mcp_toolset() -> MCPToolset | None:
+    """Attach the SourceWise MCP server as a tool source for this agent.
+
+    The MCP session is established lazily by ADK on first use. A failure to
+    build the toolset is logged and the agent still starts: losing catalogue
+    lookups degrades the agent, it does not take the service down.
+    """
+    try:
+        return MCPToolset(
+            connection_params=StdioConnectionParams(
+                server_params=StdioServerParameters(
+                    command=sys.executable,
+                    args=["-m", "mcp_server.server"],
+                    cwd=str(_PROJECT_ROOT),
+                ),
+                timeout=30.0,
+            ),
+            tool_filter=_MCP_TOOL_FILTER,
+        )
+    except Exception as exc:  # noqa: BLE001 - never block agent construction
+        logger.warning("Could not initialise MCP toolset: %s", exc)
+        return None
+
+
+_supplier_mcp_toolset = _build_supplier_mcp_toolset()
+
 # Skills required by Supplier Agent
 _REQUESTED_SKILLS: list[str] = [
     "supplier_profile_skill",
@@ -53,6 +100,61 @@ _full_instruction: str = f"{_base_instruction}\n\n{_skill_catalog}"
 
 
 # 4. Define agent tool wrappers for skill execution
+#
+# The supplier_profile_skill returns computed scorecard output only; it does not
+# echo the descriptive attributes it was given. The API contract (and the React
+# UI) needs those attributes, so they are merged back in here rather than by
+# changing the scoring engine.
+_SOURCE_CONTEXT_FIELDS: tuple[str, ...] = (
+    "country",
+    "region",
+    "industry",
+    "city",
+    "years_in_business",
+    "annual_revenue_usd",
+    "credit_rating",
+    "on_time_delivery_pct",
+    "defect_rate_pct",
+    "current_utilisation_pct",
+    "certifications",
+    "primary_categories",
+    "esg_score",
+    "export_control_compliant",
+    "single_source_risk",
+    "regulatory_violations_last_3y",
+    "geographic_risk_score",
+    "catalogue_rating",
+)
+
+_SOURCE_CONTEXT_DEFAULTS: dict[str, Any] = {
+    "country": "Unknown",
+    "region": "Unknown",
+    "industry": "Unknown",
+    "years_in_business": 0,
+    "annual_revenue_usd": 0.0,
+    "credit_rating": "NR",
+    "current_utilisation_pct": 0.0,
+    "certifications": [],
+}
+
+
+def _with_source_context(
+    profile: dict[str, Any], supplier_data: dict[str, Any]
+) -> dict[str, Any]:
+    """Merge the caller-supplied descriptive attributes into a profile payload.
+
+    Computed keys are never overwritten; descriptive keys fall back to explicit
+    defaults so clients can render the payload without undefined values.
+    """
+    enriched = dict(profile)
+    for key, default in _SOURCE_CONTEXT_DEFAULTS.items():
+        enriched.setdefault(key, supplier_data.get(key, default))
+    for key in _SOURCE_CONTEXT_FIELDS:
+        if key in supplier_data and key not in enriched:
+            enriched[key] = supplier_data[key]
+    return enriched
+
+
 def read_skill_instruction(skill_name: str) -> str:
     """Reads and returns the full SKILL.md instructions for a requested skill.
 
@@ -106,7 +208,7 @@ def run_supplier_profile(supplier_data: dict[str, Any]) -> dict[str, Any]:
     """
     normalized = normalize_supplier_data(supplier_data)
     profile = generate_supplier_profile(normalized)
-    return profile.to_dict()
+    return _with_source_context(profile.to_dict(), supplier_data)
 
 
 # ---------------------------------------------------------------------------
@@ -248,7 +350,7 @@ def run_combined_supplier_evaluation(
     )
 
     return {
-        "profile": profile.to_dict(),
+        "profile": _with_source_context(profile.to_dict(), supplier_data),
         "scorecard": scorecard.to_dict(),
     }
 
@@ -257,7 +359,7 @@ def run_combined_supplier_evaluation(
 supplier_agent = LlmAgent(
     name="Supplier_Agent",
     description="Specialist agent for supplier profiling, capability evaluation, comparison, and scoring.",
-    model="gemini-2.5-flash",
+    model=build_agent_model(),
     instruction=_full_instruction,
     tools=[
         read_skill_instruction,
@@ -266,5 +368,6 @@ supplier_agent = LlmAgent(
         run_supplier_scoring,
         run_supplier_comparison,
         run_combined_supplier_evaluation,
-    ],
+    ]
+    + ([_supplier_mcp_toolset] if _supplier_mcp_toolset is not None else []),
 )

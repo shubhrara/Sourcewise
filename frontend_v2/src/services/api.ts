@@ -1,5 +1,35 @@
+/**
+ * Where the API lives.
+ *
+ * - `VITE_API_BASE_URL` always wins (an API on a different origin).
+ * - Local development talks to uvicorn on :8000, as before.
+ * - Everywhere else is same-origin: the production build is served by the
+ *   FastAPI app itself, so `/api` is correct with no CORS involved. This is why
+ *   the deployed bundle needs no build-time URL baked into it.
+ */
+const CONFIGURED_API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim();
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", ""]);
+
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api";
+  CONFIGURED_API_BASE_URL ||
+  (LOCAL_HOSTS.has(window.location.hostname)
+    ? "http://localhost:8000/api"
+    : "/api");
+
+/**
+ * Optional shared secret. The backend only enforces `X-API-Key` when
+ * SOURCEWISE_API_KEY is set, so this stays empty in local development.
+ */
+const API_KEY: string | undefined = import.meta.env.VITE_SOURCEWISE_API_KEY;
+
+const AUTH_HEADERS: Record<string, string> = API_KEY
+  ? { "X-API-Key": API_KEY }
+  : {};
+
+const JSON_HEADERS: Record<string, string> = {
+  "Content-Type": "application/json",
+  ...AUTH_HEADERS,
+};
 
 export interface SupplierEvaluationResponse {
   profile: {
@@ -50,11 +80,18 @@ export interface SupplierEvaluationResponse {
       financial: number;
       compliance: number;
     };
-    risk_flags: string[];
+    risks: Record<
+      string,
+      { flag: boolean; severity: string; reason: string }
+    >;
+    flags: Record<string, boolean>;
+    missing_fields: string[];
     recommendation: string;
     recommendation_reason: string;
     data_completeness_pct: number;
     confidence_level: string;
+    primary_categories?: string[];
+    catalogue_rating?: number;
   };
   scorecard: {
     supplier_id: string;
@@ -102,9 +139,7 @@ export async function evaluateSupplier(
 ): Promise<SupplierEvaluationResponse> {
   const response = await fetch(`${API_BASE_URL}/supplier-evaluation`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: JSON_HEADERS,
     body: JSON.stringify({
       supplier_data: supplierData,
       instructions: instructions || "",
@@ -129,9 +164,7 @@ export async function evaluateRfq(
 ): Promise<any> {
   const response = await fetch(`${API_BASE_URL}/rfq-analysis`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: JSON_HEADERS,
     body: JSON.stringify({
       rfq_data: rfqData,
       quotes,
@@ -156,9 +189,7 @@ export async function assessRisk(
 ): Promise<any> {
   const response = await fetch(`${API_BASE_URL}/risk-assessment`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: JSON_HEADERS,
     body: JSON.stringify({
       suppliers,
       instructions: instructions || "",
@@ -216,9 +247,7 @@ export async function generateNegotiationStrategy(
 ): Promise<NegotiationStrategyResponse> {
   const response = await fetch(`${API_BASE_URL}/negotiation-strategy`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: JSON_HEADERS,
     body: JSON.stringify({
       negotiation_data: negotiationData,
       instructions: instructions || "",
@@ -243,9 +272,7 @@ export async function generateProcurementRecommendation(
 ): Promise<any> {
   const response = await fetch(`${API_BASE_URL}/procurement-recommendation`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: JSON_HEADERS,
     body: JSON.stringify({
       metadata,
       suppliers,
@@ -264,6 +291,227 @@ export async function generateProcurementRecommendation(
 export interface ChatResponse {
   response: string;
   agent_path: string[];
+  execution_path?: string;
+}
+
+/**
+ * Provenance record attached to every structured workflow response.
+ *
+ * `execution_path` states which engine produced the payload:
+ *  - "adk": a specialist agent's tool produced it through ADK orchestration
+ *  - "deterministic": the orchestrator finished without calling its tool
+ *  - "deterministic_error": the orchestrator failed (e.g. quota) and the
+ *    deterministic skill engine produced the payload
+ */
+export interface ToolCall {
+  agent: string;
+  tool: string;
+  args: Record<string, unknown>;
+}
+
+export interface ExecutionMeta {
+  execution_path: string;
+  agent_path: string[];
+  llm_attempts: number;
+  llm_error: string | null;
+  duration_ms: number;
+  run_id?: string;
+  /** Function calls actually made during the run, in order. */
+  tool_calls?: ToolCall[];
+}
+
+export interface ComparisonRanking {
+  rank: number;
+  supplier_id: string;
+  supplier_name: string;
+  composite_score: number;
+  recommendation_tier: string;
+}
+
+export interface ComparisonScorecard {
+  supplier_id: string;
+  supplier_name: string;
+  composite_score: number;
+  overall_label: string;
+  recommendation_tier: string;
+  recommendation_reason: string;
+  confidence_score: number;
+  dimension_scores: Record<string, number>;
+  strengths: string[];
+  weaknesses: string[];
+}
+
+export interface SupplierComparisonResponse {
+  category: string;
+  scorecards: ComparisonScorecard[];
+  rankings: ComparisonRanking[];
+  comparison_matrix: Record<string, Record<string, number>>;
+  tie_breaker_applied: boolean;
+  tie_breaker_details: string;
+  _meta?: ExecutionMeta;
+}
+
+/**
+ * Sends multiple suppliers to the backend for weighted comparison and ranking.
+ */
+export async function compareSuppliers(
+  suppliers: any[],
+  category = "general_commodities",
+  instructions?: string,
+): Promise<SupplierComparisonResponse> {
+  const response = await fetch(`${API_BASE_URL}/supplier-comparison`, {
+    method: "POST",
+    headers: JSON_HEADERS,
+    body: JSON.stringify({
+      suppliers,
+      category,
+      instructions: instructions || "",
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`API Error (${response.status}): ${errorText}`);
+  }
+
+  return response.json();
+}
+
+export interface HistoryRun {
+  run_id: string;
+  workflow: string;
+  created_at: string;
+  execution_path: string;
+  agent_path: string[];
+  status: string;
+  duration_ms: number | null;
+}
+
+/**
+ * Lists recent workflow runs persisted by the backend.
+ */
+export async function listHistory(limit = 10): Promise<HistoryRun[]> {
+  const response = await fetch(`${API_BASE_URL}/history?limit=${limit}`, {
+    headers: AUTH_HEADERS,
+  });
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`API Error (${response.status}): ${errorText}`);
+  }
+  const body = await response.json();
+  return body.runs ?? [];
+}
+
+export interface DemoDatasetSummary {
+  name: string;
+  description: string;
+  available: boolean;
+  records: number;
+  kind?: string;
+}
+
+export interface HealthResponse {
+  status: string;
+  model: string;
+  cors_origins: string[];
+  execution: {
+    total_runs: number;
+    by_execution_path: Record<string, number>;
+  };
+  datasets: string[];
+}
+
+/**
+ * Reads live backend status: model, execution-path counters and datasets.
+ */
+export async function getHealth(): Promise<HealthResponse> {
+  const response = await fetch(`${API_BASE_URL}/health`, {
+    headers: AUTH_HEADERS,
+  });
+  if (!response.ok) {
+    throw new Error(`API Error (${response.status})`);
+  }
+  return response.json();
+}
+
+/**
+ * Lists the curated JSON datasets served by the backend from data/.
+ */
+export async function getDemoDatasets(): Promise<DemoDatasetSummary[]> {
+  const response = await fetch(`${API_BASE_URL}/demo-datasets`, {
+    headers: AUTH_HEADERS,
+  });
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`API Error (${response.status}): ${errorText}`);
+  }
+  const body = await response.json();
+  return body.datasets ?? [];
+}
+
+/**
+ * Fetches one curated dataset by name.
+ */
+export async function getDemoDataset<T = any>(name: string): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}/demo-datasets/${name}`, {
+    headers: AUTH_HEADERS,
+  });
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`API Error (${response.status}): ${errorText}`);
+  }
+  const body = await response.json();
+  return body.data as T;
+}
+
+export interface ExtractedDocument {
+  filename: string;
+  content_type: string | null;
+  kind: string;
+  parser: string;
+  pages: number;
+  text_chars: number;
+  record_count: number;
+  records: any[];
+  metadata: Record<string, any>;
+  warnings: string[];
+  fields_seen: string[];
+  bytes: number;
+}
+
+/**
+ * Uploads a document (PDF text layer, CSV, JSON or text) and asks the backend
+ * to extract procurement records from it.
+ *
+ * The backend does the parsing, not the browser: a PDF cannot be read with
+ * FileReader.readAsText, so client-side parsing only ever worked for JSON.
+ */
+export async function extractDocument(
+  file: File,
+  kind: "supplier" | "suppliers" | "rfq" | "quotes" | "proposal",
+): Promise<ExtractedDocument> {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("kind", kind);
+
+  const response = await fetch(`${API_BASE_URL}/extract-document`, {
+    method: "POST",
+    headers: AUTH_HEADERS,
+    body: form,
+  });
+
+  if (!response.ok) {
+    let detail = `API Error (${response.status})`;
+    try {
+      const body = await response.json();
+      detail = body.detail ?? detail;
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new Error(detail);
+  }
+
+  return response.json();
 }
 
 /**
@@ -275,9 +523,7 @@ export async function sendHomePrompt(
 ): Promise<ChatResponse> {
   const response = await fetch(`${API_BASE_URL}/chat`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: JSON_HEADERS,
     body: JSON.stringify({ prompt }),
   });
 

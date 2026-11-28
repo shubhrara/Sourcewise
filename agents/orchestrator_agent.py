@@ -16,6 +16,7 @@ from __future__ import annotations
 from pathlib import Path
 from google.adk.agents import LlmAgent
 
+from backend.llm_models import build_agent_model
 from utils.prompt_loader import load_prompt
 from agents.supplier_agent import supplier_agent
 from agents.rfq_agent import rfq_agent
@@ -45,7 +46,7 @@ orchestrator_agent = LlmAgent(
         "Root Orchestrator Agent for SourceWise AI Procurement Analyst. "
         "Coordinates specialist procurement sub-agents for single-agent and multi-agent workflows."
     ),
-    model="gemini-2.5-flash",
+    model=build_agent_model(),
     instruction=_instruction,
     sub_agents=[
         supplier_agent,

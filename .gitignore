@@ -1,50 +1,43 @@
-# Byte-compiled / optimized / DLL files
+# --- Secrets ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Python ----------------------------------------------------------------
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.hypothesis/
+*.egg-info/
+build/
+dist/
 
-# Virtual Environments
+# --- Virtual environments --------------------------------------------------
 .venv/
 venv/
 ENV/
 env/
-.env
 
-# SQLite databases
-*.sqlite3
+# --- Node ------------------------------------------------------------------
+node_modules/
+package-lock.json
+
+# --- Databases -------------------------------------------------------------
+# Local runtime SQLite only. It is never committed: `python backend/init_db.py`
+# recreates the 60-supplier catalogue deterministically from data/*.csv on a
+# fresh checkout or on first boot of a deployment.
 *.db
 *.db-journal
 *.db-shm
 *.db-wal
+*.sqlite
+*.sqlite3
 
-# Distribution / packaging
-build/
-dist/
-*.egg-info/
-.eggs/
-
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py,cover
-.hypothesis/
-.pytest_cache/
-
-# IDEs and Editors
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS generated files
+# --- OS / editor -----------------------------------------------------------
 .DS_Store
 .DS_Store?
 ._*
@@ -52,13 +45,17 @@ coverage.xml
 .Trashes
 ehthumbs.db
 Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 
-# Node.js (if using npx for MCP Inspector)
-node_modules/
-package-lock.json
+# --- Release artefacts -----------------------------------------------------
+# Screenshots, logs and response dumps produced by verification runs.
+artifacts/
 
-# Project specific
-data/supplier_profiles/
-data/rfq_templates/
-# Note: Ensure you want to ignore the data directory. If data/sourcewise.db 
-# is meant to be committed, you may need to force add it, or remove *.db from ignores.
+# --- Project specific ------------------------------------------------------
+# Supplier profiles and RFQ templates are generated once and committed so that
+# a fresh clone has working MCP filesystem tools. Regenerate with
+# `python scripts/seed_mcp_data.py`.

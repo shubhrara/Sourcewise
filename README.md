@@ -1,1 +1,363 @@
+# SourceWise — AI Procurement Analyst
 
+A multi-agent procurement analysis system built on **Google ADK**, with deterministic
+scoring engines, an **MCP** catalogue server, **Agent Skills**, a FastAPI service and a
+React front end.
+
+SourceWise takes a supplier, an RFQ package, a risk sheet or a negotiation brief and
+produces structured, auditable procurement output: weighted scorecards, quote
+comparison matrices, ten-dimension risk assessments, negotiation strategies and a
+consolidated award recommendation.
+
+---
+
+## What it actually does
+
+| Workflow | Input | Output |
+| --- | --- | --- |
+| Supplier Evaluation | One supplier record | Capability profile + weighted scorecard, risk flags, tier |
+| Supplier Comparison | 2+ supplier records | Ranked scorecards, dimension matrix, tie-breaks |
+| RFQ Evaluation | RFQ + supplier quotes | Compliance audit, commercial/technical/delivery scoring, ranking |
+| Risk Assessment | One or more suppliers | Ten risk dimensions, severities, heat map, mitigations |
+| Negotiation Strategy | Supplier pricing + leverage facts | Kraljic quadrant, BATNA, target/stretch/walk-away prices, concession plan |
+| Procurement Recommendation | Consolidated supplier summaries | Award decision, approval route, Markdown report |
+
+Plus a free-text homepage chat where the orchestrator routes the request itself.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TD
+    UI["React SPA<br/>frontend_v2"] -->|REST| API["FastAPI<br/>backend/main.py"]
+
+    API --> RUN["llm_runner<br/>single execution path"]
+
+    RUN -->|"ADK orchestration"| ORCH["SourceWise_Orchestrator<br/>LlmAgent"]
+    ORCH -->|transfer_to_agent| SPEC["5 specialist agents"]
+
+    SPEC --> SKILL["Agent Skills<br/>SKILL.md + scripts/"]
+    SPEC -->|MCPToolset over stdio| MCP["FastMCP server<br/>mcp_server/"]
+
+    MCP --> DB[("SQLite<br/>data/sourcewise.db")]
+    MCP --> FS["data/supplier_profiles<br/>data/rfq_templates"]
+
+    RUN -->|deterministic path| DET["Skill engines<br/>(same Python functions)"]
+    API --> REPO[("evaluation_runs<br/>persistence")]
+
+    style ORCH fill:#e8f0fe
+    style MCP fill:#e6f4ea
+    style DET fill:#fef7e0
+```
+
+### Two execution paths, never conflated
+
+Every structured response carries `_meta.execution_path`:
+
+| Value | Meaning |
+| --- | --- |
+| `adk` | The ADK orchestrator delegated to a specialist whose **tool** produced the returned payload. |
+| `deterministic` | The orchestrator finished without invoking its analysis tool; the deterministic skill engine produced the payload. |
+| `deterministic_error` | The orchestrator raised (quota, timeout); the skill engine produced the payload. `_meta.llm_error` says why. |
+
+The specialist tool and the fallback are **the same Python functions**, so both paths
+return identical structures — but which one ran is always reported to the client and
+rendered in the UI. The system does not present fallback output as AI orchestration.
+
+---
+
+## Stack
+
+- **Agents** — Google ADK 2.3.0 (`LlmAgent`, `Runner`, `transfer_to_agent`), `gemini-2.5-flash`
+- **Tools** — FastMCP 1.28 over stdio, 8 read-only catalogue tools
+- **Backend** — FastAPI, Pydantic v2, SQLite
+- **Frontend** — React 19, Vite 6, TypeScript, Tailwind, shadcn-style primitives
+- **Tests** — pytest (118 tests, including a real stdio MCP session, ADK/deterministic integration coverage, and document extraction)
+
+---
+
+## Quick start
+
+### 1. Backend
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+cp .env.example .env               # then set GEMINI_API_KEY
+python backend/init_db.py          # seeds 60 suppliers / 193 products (first run only)
+python scripts/seed_mcp_data.py    # regenerates MCP supplier profiles + RFQ template
+
+python -m uvicorn backend.main:app --reload --port 8000
+```
+
+API docs: <http://localhost:8000/docs>
+
+The database and the MCP markdown artefacts are committed, so a fresh clone works
+without running either seeding script (they are idempotent and safe to re-run).
+
+### 2. Frontend
+
+```bash
+cd frontend_v2
+npm install
+npm run dev        # http://localhost:5173
+```
+
+Set `VITE_API_BASE_URL` in `frontend_v2/.env` if the API is not on `localhost:8000`.
+
+---
+
+## Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SOURCEWISE_PROVIDER` | `gemini` | `gemini` or `groq`. Chooses which provider serves every agent. |
+| `GEMINI_API_KEY` | – | Required when the provider is `gemini`. `GOOGLE_API_KEY` is accepted and mirrored. |
+| `GROQ_API_KEY` | – | Required when the provider is `groq`. Backend-only. |
+| `SOURCEWISE_MODEL` | provider default | Model id written the way its provider writes it: `gemini-2.5-flash` or `openai/gpt-oss-120b`. |
+| `SOURCEWISE_GROQ_TPM` / `_RPM` | `8000` / `30` | Groq free-tier pacing; the throttle spaces calls to fit the window. |
+| `SOURCEWISE_LLM_ENABLED` | `true` | `false` runs purely on deterministic engines — useful for demos and CI. |
+| `SOURCEWISE_LLM_MAX_ATTEMPTS` | `2` | Attempts before falling back after a provider error. |
+| `SOURCEWISE_LLM_BACKOFF_SECONDS` | `6` | Linear backoff between attempts. |
+| `SOURCEWISE_LLM_TIMEOUT_SECONDS` | `180` | Hard cap on a single ADK run. |
+| `SOURCEWISE_CORS_ORIGINS` | localhost:5173 / 4173 | Comma-separated allowed origins. |
+| `SOURCEWISE_HISTORY_LIMIT` | `50` | Default history page size. |
+| `PORT` | `8000` | API port. |
+| `SOURCEWISE_HOST` | `127.0.0.1` | Bind address. Loopback by default; the server warns if you bind wider without a key. |
+| `SOURCEWISE_API_KEY` | *(empty)* | Optional shared secret. When set, every `/api` route except `/api/health` requires `X-API-Key`. |
+
+> **Quota note (measured, not assumed).** The Gemini free tier allows **5 requests
+> per minute and only 20 requests per day** for a given model. A single multi-agent
+> run needs 2–5 sequential calls, so one demo session can exhaust the *daily*
+> allowance — after which every run reports `RESOURCE_EXHAUSTED` with a retry time
+> roughly 22 hours out. That is expected behaviour, reported honestly in `_meta`, not
+> a failure. Either raise the quota or set `SOURCEWISE_LLM_ENABLED=false` for a fully
+> deterministic demo; the deterministic path is what the free key can always sustain.
+
+---
+
+## API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/supplier-evaluation` | Profile + score one supplier |
+| `POST` | `/api/supplier-comparison` | Rank multiple suppliers |
+| `POST` | `/api/rfq-analysis` | Compare quotes against an RFQ |
+| `POST` | `/api/risk-assessment` | Assess and rank supplier risk |
+| `POST` | `/api/negotiation-strategy` | Build a negotiation plan |
+| `POST` | `/api/procurement-recommendation` | Consolidated award recommendation |
+| `POST` | `/api/catalogue-lookup` | Answer a catalogue question through an agent calling an MCP tool |
+| `POST` | `/api/chat` | Free-text orchestrator entry point |
+| `POST` | `/api/extract-document` | Extract and interpret a supplier/RFQ/quote/proposal PDF or CSV (multipart) |
+| `GET` | `/api/demo-datasets` | List curated JSON datasets |
+| `GET` | `/api/demo-datasets/{name}` | Fetch one dataset |
+| `GET` | `/api/history` | Recent persisted runs |
+| `GET` | `/api/history/{run_id}` | Full request + result for a run |
+| `GET` | `/api/health` | Status and execution-path counters |
+
+Every structured response is the workflow payload plus `_meta`:
+
+```json
+{
+  "profile": { "...": "..." },
+  "scorecard": { "...": "..." },
+  "_meta": {
+    "execution_path": "adk",
+    "agent_path": ["SourceWise_Orchestrator", "Supplier_Agent"],
+    "llm_attempts": 1,
+    "llm_error": null,
+    "duration_ms": 17453,
+    "run_id": "run-8f2c...",
+    "tool_calls": [
+      { "agent": "SourceWise_Orchestrator", "tool": "transfer_to_agent", "args": { "agent_name": "Supplier_Agent" } },
+      { "agent": "Supplier_Agent", "tool": "run_combined_supplier_evaluation", "args": { "supplier_data": { "supplier_id": "SUP-001" } } }
+    ]
+  }
+}
+```
+
+`tool_calls` exists so that "the agent did not call its tool" is diagnosable: a run
+that called the **wrong** tool now reports `Tools it did call: run_risk_assessment`
+instead of looking identical to a run that called nothing.
+
+```json
+```
+
+---
+
+## MCP server
+
+`mcp_server/` exposes a read-only catalogue over stdio. Run it standalone:
+
+```bash
+python -m mcp_server.server
+```
+
+Tools: `search_suppliers`, `search_suppliers_for_procurement`, `get_supplier`,
+`get_supplier_products`, `get_supplier_certifications`, `get_supplier_profile`,
+`get_supplier_procurement_inputs`, `load_rfq_template`.
+
+The **Supplier Agent** attaches this server via ADK `MCPToolset` over stdio, filtered to
+the six read-only catalogue tools. `mcp_server/mapping.py` translates catalogue rows
+(company/rating/trust score/products) into the SourceWise supplier model, tagging every
+derived field in a `source` block so modelled values are never mistaken for reported
+metrics.
+
+---
+
+## Agent Skills
+
+`skills/` holds seven skills, each with `SKILL.md` (YAML frontmatter + instructions),
+`references/`, `assets/` and a working `scripts/` engine:
+
+| Skill | Engine LOC |
+| --- | --- |
+| `supplier_profile_skill` | 1,913 |
+| `rfq_analysis_skill` | 608 |
+| `risk_assessment_skill` | 578 |
+| `supplier_scoring_skill` | 514 |
+| `negotiation_strategy_skill` | 474 |
+| `procurement_report_skill` | 406 |
+| `utils_skill` | 6 |
+
+Loading is progressive: `utils/skill_loader.py` injects only name + description into the
+agent instruction, and the agent calls `read_skill_instruction` / `read_skill_reference`
+on demand. Each agent declares an allow-list; out-of-scope reads are refused.
+
+---
+
+## Tests
+
+```bash
+pytest -q
+```
+
+118 tests covering: the five skill engines, the catalogue mapping bridge, every API
+endpoint and its validation and provenance metadata, persistence, quota/error handling,
+CORS scoping, API-key gating, document extraction (text-layer PDFs, CSV, corrupted and
+scanned PDFs rejected with explicit messages), a **real stdio MCP session** that calls all
+eight tools, and integration tests that run **both** modes — ADK (tool payload returned
+verbatim, provenance recorded) and deterministic/degraded — for all six workflows.
+
+```bash
+npm run build       # frontend type-check + production build
+```
+
+## Documents
+
+The supplier, RFQ and proposal upload cards accept JSON/CSV **and text-layer PDFs**.
+A PDF is sent to `POST /api/extract-document`, read with `pypdf`, and interpreted into
+the same records the workflow expects; the UI shows what was extracted (parser, page
+count, character count) before the workflow runs. Extraction is deliberately separate
+from execution so a bad document never costs a model call.
+
+| Document | Accepted | Notes |
+| --- | --- | --- |
+| Supplier profile PDF | yes | `Key: Value` lines |
+| RFQ PDF | yes | `Key: Value` lines |
+| Quotation PDF (multi-quote) | yes | `#COLUMNS:` header + `Quote:` rows |
+| Proposal PDF | yes | header block + `Supplier:` rows |
+| CSV | yes | header row + first data row per supplier; list cells split on `;`, `,` or `|` |
+| Scanned / image-only PDF | no | rejected with "OCR is not implemented" (no OCR in this build) |
+| Corrupted PDF | no | rejected with `PdfReadError`, surfaced as an error toast |
+
+Risk Assessment and Negotiation Strategy take numeric matrices rather than documents;
+they remain JSON-only by design.
+
+## Deployment
+
+The app ships as **one** Render web service: FastAPI serves `/api/*` and the built
+React bundle at `/`, so there is no CORS rule and no build-time API URL. A 1 GB disk
+at `/var/data` holds SQLite, so evaluation history and provenance survive restarts
+and redeploys.
+
+| File | Role |
+| --- | --- |
+| `render.yaml` | Blueprint: Starter plan, `singapore`, branch `frontend-redesign`, disk, health check, Groq settings, `GROQ_API_KEY` as a dashboard secret |
+| `scripts/render_build.sh` | Python deps + `npm install --include=dev && npm run build` |
+| `scripts/render_start.sh` | `backend/init_db.py` (idempotent), then `uvicorn` on `$PORT` |
+
+To deploy: push to `frontend-redesign`, then Render → **New** → **Blueprint** → this
+repository → **Apply**, and paste `GROQ_API_KEY` when prompted. Keep the plan on
+Starter (the free plan has no disk). No other setting is manual — provider, model,
+Groq pacing and `SOURCEWISE_DB_PATH=/var/data/sourcewise.db` are all in `render.yaml`.
+
+Full rationale, verification steps and deployment-specific limitations:
+[`docs/deployment.md`](docs/deployment.md).
+
+## Verification & evidence
+
+Every artefact from the release verification sprint lives in `artifacts/verification/`
+(`evidence_index.md` is the map). To reproduce it:
+
+```bash
+# 1. Regenerate the synthetic fixtures (idempotent; refuses to delete anything it did
+#    not create, and never touches data/sourcewise.db or evaluation_runs)
+python scripts/generate_test_data.py --reset
+
+# 2. Automated suite with machine-readable results
+python -m pytest tests/ -q --junitxml=artifacts/verification/test_reports/pytest_junit.xml
+
+# 3. Live API sweep against a running backend (deterministic mode is enough)
+SOURCEWISE_LLM_ENABLED=false python -m uvicorn backend.main:app --port 8000 &
+python scripts/verify_live_api.py http://127.0.0.1:8000/api
+
+# 4. Controlled ADK suite: one request per workflow, stops on quota exhaustion
+SOURCEWISE_LLM_ENABLED=true python -m uvicorn backend.main:app --port 8000 &
+python scripts/verify_adk_suite.py http://127.0.0.1:8000/api --paced 6
+
+# 5. Event-level agent trace for a single workflow
+python scripts/diagnose_orchestration.py risk|negotiation|recommendation|mcp
+
+# 6. Frontend
+cd frontend_v2 && npm run build
+```
+
+---
+
+## Repository layout
+
+```
+agents/          Orchestrator + 5 specialist ADK agents
+backend/         FastAPI app, config, llm_runner, repository, demo datasets
+mcp_server/      FastMCP server, DB/FS services, catalogue mapping
+skills/          7 Agent Skills with working engines
+prompts/agents/  Versioned system prompts
+frontend_v2/     React SPA (current UI)
+frontend/        Legacy Streamlit UI (superseded, not part of the current flow)
+data/            JSON datasets, SQLite catalogue, MCP markdown artefacts
+tests/           pytest suite
+scripts/         seed_mcp_data.py + Render build/start scripts
+docs/            Architecture and deployment notes
+render.yaml      Render blueprint (single service + persistent disk)
+```
+
+---
+
+## Known limitations
+
+- **Session state is in-memory.** `InMemorySessionService` does not survive a restart;
+  conversation continuity across requests is not implemented.
+- **`/api/chat` has no deterministic equivalent**, so an LLM failure returns `503`
+  rather than fabricated prose. Structured workflows degrade instead.
+- **Legacy Streamlit UI (`frontend/`)** calls the agents in-process and bypasses the API.
+  It is retained for reference and is not wired into the current frontend.
+- **Authentication is optional and minimal by design.** There are no user accounts;
+  the API binds to loopback and does not authenticate unless `SOURCEWISE_API_KEY` is
+  set, at which point a single shared secret gates every `/api` route. That is
+  proportionate for a single-tenant analyst tool and is stated explicitly rather than
+  dressed up as a user system.
+- **Free-tier quota** limits how often the ADK path can complete; see the note above.
+  The daily cap (20 requests) is the binding constraint: a six-workflow sweep will
+  report `adk` once and `deterministic_error` for the rest. `scripts/verify_live_api.py
+  --paced 22` spaces workflows to respect the per-minute limit, but cannot work around
+  an exhausted daily budget.
+- **PDF support requires a text layer.** Scanned/image-only PDFs are rejected with an
+explicit message because OCR is not implemented; the upload UI reports the reason
+instead of silently producing an empty record.
+- **Session state is not shared across requests**, so a multi-agent pipeline
+  (RFQ → Risk → Negotiation → Recommendation) is specified in the orchestrator prompt
+  but is not demonstrated end-to-end; each workflow is verified independently.

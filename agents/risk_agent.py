@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from google.adk.agents import LlmAgent
+
+from backend.llm_models import build_agent_model
 from utils.prompt_loader import load_prompt
 from utils.skill_loader import (
     build_skill_catalog,
@@ -165,7 +167,7 @@ def run_risk_comparison(
 risk_agent = LlmAgent(
     name="Risk_Agent",
     description="Specialist agent for financial, operational, geopolitical, and compliance risk evaluation.",
-    model="gemini-2.5-flash",
+    model=build_agent_model(),
     instruction=_full_instruction,
     tools=[
         read_skill_instruction,

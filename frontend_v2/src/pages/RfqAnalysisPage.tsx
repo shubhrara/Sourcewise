@@ -21,7 +21,7 @@ import { UploadCard } from "@/components/workflow/UploadCard";
 import { WorkflowHeader } from "@/components/workflow/WorkflowHeader";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { evaluateRfq } from "@/services/api";
+import { evaluateRfq, extractDocument } from "@/services/api";
 import {
   RFQ_LOADING_MESSAGES,
   type RfqAnalysisPhase,
@@ -110,34 +110,38 @@ export function RfqAnalysisPage() {
     setAnalysisPhase("loading");
 
     try {
-      // 1. Read RFQ file
-      const rfqFile = rfqFiles[0];
-      const rfqText = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = () => reject(reader.error);
-        reader.readAsText(rfqFile);
-      });
-      const rfqJson = JSON.parse(rfqText);
+      // Reads either a JSON file (one record, or an array) or a PDF, which the
+      // backend extracts. A PDF quotation table can yield several quotes, so
+      // the result is always normalised to an array here.
+      const loadRecords = async (
+        file: File,
+        kind: "rfq" | "quotes",
+      ): Promise<any[]> => {
+        const isPdf =
+          file.type === "application/pdf" ||
+          file.name.toLowerCase().endsWith(".pdf");
+        if (isPdf) {
+          const extracted = await extractDocument(file, kind);
+          return extracted.records;
+        }
+        const text = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsText(file);
+        });
+        const parsed = JSON.parse(text);
+        return Array.isArray(parsed) ? parsed : [parsed];
+      };
 
-      // 2. Read quote files
-      const quotesJsons = await Promise.all(
-        quoteFiles.map(
-          (file) =>
-            new Promise<any>((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => {
-                try {
-                  resolve(JSON.parse(reader.result as string));
-                } catch (e) {
-                  reject(new Error(`Failed to parse quote: ${file.name}`));
-                }
-              };
-              reader.onerror = () => reject(reader.error);
-              reader.readAsText(file);
-            })
-        )
+      // 1. RFQ document
+      const rfqJson = (await loadRecords(rfqFiles[0], "rfq"))[0];
+
+      // 2. Supplier quotes (one JSON file per quote, or one PDF holding a table)
+      const quoteGroups = await Promise.all(
+        quoteFiles.map((file) => loadRecords(file, "quotes")),
       );
+      const quotesJsons = quoteGroups.flat();
 
       // 3. Call backend API
       const result = await evaluateRfq(rfqJson, quotesJsons, instructions);
@@ -188,9 +192,8 @@ export function RfqAnalysisPage() {
           accept={{
             "application/json": [".json"],
             "application/pdf": [".pdf"],
-            "text/markdown": [".md"],
           }}
-          fileTypeLabel="RFQ"
+          fileTypeLabel="RFQ (JSON or PDF)"
           onFilesChange={setRfqFiles}
         />
       </section>
@@ -205,10 +208,9 @@ export function RfqAnalysisPage() {
           label="Drop supplier quote files here"
           accept={{
             "application/json": [".json"],
-            "text/csv": [".csv"],
             "application/pdf": [".pdf"],
           }}
-          fileTypeLabel="quote"
+          fileTypeLabel="quote (JSON or PDF)"
           multiple
           onFilesChange={setQuoteFiles}
         />
@@ -251,7 +253,11 @@ export function RfqAnalysisPage() {
 
       <AnimatePresence>
         {analysisPhase === "revealed" && evaluationResult && (
-          <ResultsContainer key="rfq-results" step={5}>
+          <ResultsContainer
+            key="rfq-results"
+            step={5}
+            meta={(evaluationResult as { _meta?: any })?._meta}
+          >
             <ResultSection
               title="Executive Summary"
               icon={FileText}

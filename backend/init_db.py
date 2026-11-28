@@ -1,3 +1,4 @@
+import csv
 import random
 import sys
 from pathlib import Path
@@ -96,6 +97,76 @@ def calculate_trust_score(gst_verified, iso_certified, export_license, years, ra
         
     return min(100, max(0, score))
 
+def seed_from_csv(cursor) -> int:
+    """Load the committed catalogue spreadsheets into the database.
+
+    These CSVs are the same corpus the shipped supplier profiles and the MCP
+    tools describe, so seeding from them makes a fresh checkout - and a fresh
+    deployment - deterministic instead of randomly generated. Ids are explicit
+    and inserts use INSERT OR REPLACE, so running it again is idempotent.
+
+    Returns the number of suppliers in the database afterwards.
+    """
+    data_dir = project_root / "data"
+
+    def rows(pattern):
+        path = next(iter(sorted(data_dir.glob(pattern))), None)
+        if path is None:
+            return []
+        with path.open(newline="", encoding="utf-8-sig") as handle:
+            return list(csv.DictReader(handle))
+
+    for row in rows("supplier_id,company_name*.csv"):
+        cursor.execute(
+            """
+            INSERT OR REPLACE INTO suppliers
+            (supplier_id, company_name, city, state, website, email, phone,
+             years_in_business, rating)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                int(row["supplier_id"]), row["company_name"], row["city"],
+                row["state"], row["website"], row["email"], row["phone"],
+                int(row["years_in_business"]), float(row["rating"]),
+            ),
+        )
+
+    for row in rows("product_id,supplier_id*.csv"):
+        cursor.execute(
+            """
+            INSERT OR REPLACE INTO products
+            (product_id, supplier_id, category, product_name, material, size,
+             customization, minimum_order_quantity, base_unit_price,
+             lead_time_days)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                int(row["product_id"]), int(row["supplier_id"]), row["category"],
+                row["product_name"], row["material"], row["size"],
+                row["customization"], int(row["minimum_order_quantity"]),
+                float(row["base_unit_price"]), int(row["lead_time_days"]),
+            ),
+        )
+
+    for row in rows("certification_id,supplier_id*.csv"):
+        cursor.execute(
+            """
+            INSERT OR REPLACE INTO certifications
+            (certification_id, supplier_id, gst_verified, iso_certified,
+             export_license, trust_score)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                int(row["certification_id"]), int(row["supplier_id"]),
+                int(row["gst_verified"]), int(row["iso_certified"]),
+                int(row["export_license"]), int(row["trust_score"]),
+            ),
+        )
+
+    cursor.execute("SELECT COUNT(*) FROM suppliers")
+    return cursor.fetchone()[0]
+
+
 def populate_sample_data():
     """Populate tables with realistic sample data if we don't have enough."""
     target_suppliers = 60
@@ -126,6 +197,18 @@ def populate_sample_data():
             print(f"Database already contains {current_count} suppliers. Skipping generation.")
             return
 
+        # Prefer the committed spreadsheets over random generation: they are the
+        # data the shipped supplier profiles describe, so a clean checkout gets
+        # the same catalogue every time. Generation fills any shortfall only.
+        seeded_total = seed_from_csv(cursor)
+        if seeded_total:
+            conn.commit()
+            print(f"Seeded the catalogue from committed spreadsheets ({seeded_total} suppliers).")
+            if seeded_total >= target_suppliers:
+                return
+
+        cursor.execute("SELECT COUNT(*) FROM suppliers")
+        current_count = cursor.fetchone()[0]
         num_to_insert = target_suppliers - current_count
         print(f"Populating sample data... Need {num_to_insert} more suppliers.")
 

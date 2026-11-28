@@ -162,7 +162,6 @@ export function RiskAssessmentPage() {
           label="Drop supplier data here"
           accept={{
             "application/json": [".json"],
-            "text/csv": [".csv"],
           }}
           fileTypeLabel="supplier data"
           onFilesChange={setSupplierFiles}
@@ -206,7 +205,11 @@ export function RiskAssessmentPage() {
 
       <AnimatePresence>
         {analysisPhase === "revealed" && evaluationResult && (
-          <ResultsContainer key="risk-results" step={4}>
+          <ResultsContainer
+            key="risk-results"
+            step={4}
+            meta={(evaluationResult as { _meta?: any })?._meta}
+          >
             <ResultSection
               title="Executive Summary"
               icon={FileText}

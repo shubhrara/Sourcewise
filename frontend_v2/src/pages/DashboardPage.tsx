@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Clock, Database, Loader2, Route } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/home/EmptyState";
@@ -13,7 +13,12 @@ import {
   SAMPLE_DATASETS,
   WORKFLOWS,
 } from "@/types/home";
-import { sendHomePrompt, type ChatResponse } from "@/services/api";
+import {
+  listHistory,
+  sendHomePrompt,
+  type ChatResponse,
+  type HistoryRun,
+} from "@/services/api";
 
 export function DashboardPage() {
   const [prompt, setPrompt] = useState("");
@@ -21,6 +26,22 @@ export function DashboardPage() {
   const [result, setResult] = useState<ChatResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [recommendedWorkflowId, setRecommendedWorkflowId] = useState<string | null>(null);
+  const [recentRuns, setRecentRuns] = useState<HistoryRun[]>([]);
+
+  // Load persisted runs on mount and refresh after each new analysis.
+  useEffect(() => {
+    let cancelled = false;
+    listHistory(6)
+      .then((runs) => {
+        if (!cancelled) setRecentRuns(runs);
+      })
+      .catch(() => {
+        /* history is a convenience surface; ignore transport errors */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [result]);
 
   const handleSend = async () => {
     const trimmed = prompt.trim();
@@ -116,6 +137,16 @@ export function DashboardPage() {
                     </span>
                   ))}
                 </div>
+              )}
+
+              {/* Execution provenance */}
+              {result.execution_path && (
+                <p className="mb-4 text-xs text-muted-foreground">
+                  Execution path:{" "}
+                  <span className="font-mono text-foreground">
+                    {result.execution_path}
+                  </span>
+                </p>
               )}
 
               {/* Response body */}
@@ -224,12 +255,43 @@ export function DashboardPage() {
       </section>
 
       <section>
-        <SectionHeader title="Recent Analyses" />
-        <EmptyState
-          icon={Clock}
-          title="No analyses yet"
-          message="Start by evaluating a supplier or RFQ."
+        <SectionHeader
+          title="Recent Analyses"
+          description="Runs persisted by the backend, newest first."
         />
+        {recentRuns.length === 0 ? (
+          <EmptyState
+            icon={Clock}
+            title="No analyses yet"
+            message="Start by evaluating a supplier or RFQ."
+          />
+        ) : (
+          <div className="space-y-2">
+            {recentRuns.map((run) => (
+              <div
+                key={run.run_id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm shadow-sm"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
+                    {run.workflow}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(run.created_at).toLocaleString()}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <span className="font-mono">{run.execution_path}</span>
+                  {run.duration_ms != null && (
+                    <span>
+                      {run.duration_ms > 0 ? `${run.duration_ms} ms` : "<1 ms"}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <motion.div
@@ -239,7 +301,9 @@ export function DashboardPage() {
         className="flex items-center justify-center gap-2 text-xs text-muted-foreground"
       >
         <Database className="h-3.5 w-3.5" />
-        <span>Demo datasets only — no live analysis history</span>
+        <span>
+          Demo datasets and persisted run history — served by the SourceWise API
+        </span>
       </motion.div>
     </div>
   );
