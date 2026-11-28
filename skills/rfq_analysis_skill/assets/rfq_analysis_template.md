@@ -1,0 +1,85 @@
+# RFQ Proposal Analysis Report: {{RFQ_TITLE}}
+
+> **RFQ Reference ID**: {{RFQ_ID}}  
+> **Buyer Entity**: {{BUYER_NAME}}  
+> **Evaluation Date**: {{EVALUATION_DATE}}  
+> **Total Quotes Analyzed**: {{TOTAL_QUOTES_ANALYZED}}  
+> **Recommended Awardee**: **{{BEST_OVERALL_SUPPLIER}}**  
+> **Best Commercial Offer**: **{{BEST_COMMERCIAL_SUPPLIER}}**  
+> **Best Technical Offer**: **{{BEST_TECHNICAL_SUPPLIER}}**
+
+---
+
+## 1. Executive Summary & Supplier Rankings
+
+The table below summarizes the multi-attribute evaluation of all submitted supplier proposals. Quotes are ranked by overall composite score.
+
+| Rank | Supplier Name | Quote Ref | Unit Price ({{CURRENCY}}) | Price Var % | Lead Time | Commercial Score | Technical Score | Delivery Score | Overall Score | Recommendation Tier |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **1** | {{RANK_1_NAME}} | {{RANK_1_QUOTE_ID}} | {{RANK_1_PRICE}} | {{RANK_1_PRICE_VAR}} | {{RANK_1_LT}} days | {{RANK_1_COMM_SCORE}} | {{RANK_1_TECH_SCORE}} | {{RANK_1_DEL_SCORE}} | **{{RANK_1_OVERALL}}** | **{{RANK_1_TIER}}** |
+| **2** | {{RANK_2_NAME}} | {{RANK_2_QUOTE_ID}} | {{RANK_2_PRICE}} | {{RANK_2_PRICE_VAR}} | {{RANK_2_LT}} days | {{RANK_2_COMM_SCORE}} | {{RANK_2_TECH_SCORE}} | {{RANK_2_DEL_SCORE}} | **{{RANK_2_OVERALL}}** | **{{RANK_2_TIER}}** |
+| **3** | {{RANK_3_NAME}} | {{RANK_3_QUOTE_ID}} | {{RANK_3_PRICE}} | {{RANK_3_PRICE_VAR}} | {{RANK_3_LT}} days | {{RANK_3_COMM_SCORE}} | {{RANK_3_TECH_SCORE}} | {{RANK_3_DEL_SCORE}} | **{{RANK_3_OVERALL}}** | **{{RANK_3_TIER}}** |
+
+---
+
+## 2. Commercial Evaluation
+
+### Pricing & TCO Breakdown
+* **Target Unit Price**: {{TARGET_UNIT_PRICE}} {{CURRENCY}}
+* **Total Target Spend**: {{TOTAL_TARGET_SPEND}} {{CURRENCY}}
+
+| Supplier Name | Quoted Unit Price | Total Quoted Cost | Savings / Premium | MOQ | Payment Terms | Commercial Score |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| {{SUPPLIER_1_NAME}} | {{SUPPLIER_1_UNIT_PRICE}} | {{SUPPLIER_1_TOTAL_COST}} | {{SUPPLIER_1_VAR_PCT}}% | {{SUPPLIER_1_MOQ}} | Net {{SUPPLIER_1_PAY_TERMS}} | {{SUPPLIER_1_COMM_SCORE}} |
+| {{SUPPLIER_2_NAME}} | {{SUPPLIER_2_UNIT_PRICE}} | {{SUPPLIER_2_TOTAL_COST}} | {{SUPPLIER_2_VAR_PCT}}% | {{SUPPLIER_2_MOQ}} | Net {{SUPPLIER_2_PAY_TERMS}} | {{SUPPLIER_2_COMM_SCORE}} |
+| {{SUPPLIER_3_NAME}} | {{SUPPLIER_3_UNIT_PRICE}} | {{SUPPLIER_3_TOTAL_COST}} | {{SUPPLIER_3_VAR_PCT}}% | {{SUPPLIER_3_MOQ}} | Net {{SUPPLIER_3_PAY_TERMS}} | {{SUPPLIER_3_COMM_SCORE}} |
+
+### Commercial Key Findings
+> {{COMMERCIAL_KEY_FINDINGS}}
+
+---
+
+## 3. Technical & Quality Compliance
+
+| Supplier Name | Mandatory Certifications Met | Missing Certifications | Spec Match % | Technical Score | Non-Conformance Notes |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| {{SUPPLIER_1_NAME}} | {{SUPPLIER_1_MET_CERTS}} | {{SUPPLIER_1_MISSING_CERTS}} | {{SUPPLIER_1_SPEC_PCT}}% | {{SUPPLIER_1_TECH_SCORE}} | {{SUPPLIER_1_NC_NOTES}} |
+| {{SUPPLIER_2_NAME}} | {{SUPPLIER_2_MET_CERTS}} | {{SUPPLIER_2_MISSING_CERTS}} | {{SUPPLIER_2_SPEC_PCT}}% | {{SUPPLIER_2_TECH_SCORE}} | {{SUPPLIER_2_NC_NOTES}} |
+| {{SUPPLIER_3_NAME}} | {{SUPPLIER_3_MET_CERTS}} | {{SUPPLIER_3_MISSING_CERTS}} | {{SUPPLIER_3_SPEC_PCT}}% | {{SUPPLIER_3_TECH_SCORE}} | {{SUPPLIER_3_NC_NOTES}} |
+
+---
+
+## 4. Delivery & Logistics Schedule
+
+| Supplier Name | Quoted Lead Time | Variance vs Target | Incoterms Offered | Incoterms Match | Delivery Score |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| {{SUPPLIER_1_NAME}} | {{SUPPLIER_1_LT}} days | {{SUPPLIER_1_LT_VAR}} days | {{SUPPLIER_1_INCO}} | {{SUPPLIER_1_INCO_MATCH}} | {{SUPPLIER_1_DEL_SCORE}} |
+| {{SUPPLIER_2_NAME}} | {{SUPPLIER_2_LT}} days | {{SUPPLIER_2_LT_VAR}} days | {{SUPPLIER_2_INCO}} | {{SUPPLIER_2_INCO_MATCH}} | {{SUPPLIER_2_DEL_SCORE}} |
+| {{SUPPLIER_3_NAME}} | {{SUPPLIER_3_LT}} days | {{SUPPLIER_3_LT_VAR}} days | {{SUPPLIER_3_INCO}} | {{SUPPLIER_3_INCO_MATCH}} | {{SUPPLIER_3_DEL_SCORE}} |
+
+---
+
+## 5. Completeness & Risk Analysis
+
+| Supplier Name | Completeness % | Missing Mandatory Fields | Ambiguities / Red Flags Detected | Risk Level |
+| :--- | :---: | :--- | :--- | :---: |
+| {{SUPPLIER_1_NAME}} | {{SUPPLIER_1_COMP_PCT}}% | {{SUPPLIER_1_MISSING_FIELDS}} | {{SUPPLIER_1_AMBIGUITIES}} | {{SUPPLIER_1_RISK_LEVEL}} |
+| {{SUPPLIER_2_NAME}} | {{SUPPLIER_2_COMP_PCT}}% | {{SUPPLIER_2_MISSING_FIELDS}} | {{SUPPLIER_2_AMBIGUITIES}} | {{SUPPLIER_2_RISK_LEVEL}} |
+| {{SUPPLIER_3_NAME}} | {{SUPPLIER_3_COMP_PCT}}% | {{SUPPLIER_3_MISSING_FIELDS}} | {{SUPPLIER_3_AMBIGUITIES}} | {{SUPPLIER_3_RISK_LEVEL}} |
+
+---
+
+## 6. Recommendations & Next Steps
+
+### Preferred Award Recommendation
+> **Primary Selection**: **{{BEST_OVERALL_SUPPLIER}}**  
+> {{RECOMMENDATION_SUMMARY}}
+
+### Action Items for Sourcing Team
+- [ ] **Commercial Negotiation:** {{ACTION_ITEM_1}}
+- [ ] **Technical Clarification:** {{ACTION_ITEM_2}}
+- [ ] **Contract Finalization:** {{ACTION_ITEM_3}}
+
+---
+
+*Report generated by SourceWise AI Procurement Analyst · rfq_analysis_skill · {{EVALUATION_DATE}}*

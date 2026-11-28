@@ -1,0 +1,194 @@
+product_id,supplier_id,category,product_name,material,size,customization,minimum_order_quantity,base_unit_price,lead_time_days
+1,1,BOTTLES,Copper Bottle (1 L),Copper,1 L,Laser Engraving,200,223.75,18
+2,1,BOTTLES,Copper Bottle (1 L),Copper,1 L,UV Printing,500,584.56,20
+3,2,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,UV Printing,2000,79.92,19
+4,2,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,UV Printing,500,87.52,16
+5,2,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,UV Printing,2000,63.38,25
+6,2,PACKAGING,Eco Packaging Box,Kraft Paper,Standard,UV Printing,5000,56.72,26
+7,3,BAGS,Laptop Backpack,Nylon,Large,Embroidery,250,790.47,13
+8,3,BAGS,Drawstring Bag,Nylon,Large,Embroidery,100,468.05,27
+9,3,BAGS,Cotton Tote Bag,Cotton Canvas,Medium,Screen Printing,500,1284.16,8
+10,3,BAGS,Laptop Backpack,Polyester,Medium,Heat Transfer Printing,500,946.02,25
+11,4,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,Screen Printing,5000,83.28,9
+12,4,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,Screen Printing,1000,139.35,19
+13,4,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,UV Printing,5000,72.74,5
+14,5,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,2000,17.77,14
+15,5,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,Screen Printing,2000,199.04,18
+16,5,PACKAGING,Eco Packaging Box,Kraft Paper,Standard,Screen Printing,5000,20.29,26
+17,6,PACKAGING,Gift Box,Corrugated Board,Standard,Screen Printing,2000,168.46,8
+18,6,PACKAGING,Eco Packaging Box,Kraft Paper,Standard,UV Printing,1000,105.59,17
+19,6,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Screen Printing,250,574.39,17
+20,7,BAGS,Cotton Tote Bag,Cotton Canvas,Medium,Embroidery,100,1053.17,14
+21,7,BAGS,Duffel Bag,Polyester,Large,Embroidery,100,525.05,30
+22,7,BAGS,Cotton Tote Bag,Cotton Canvas,Medium,Heat Transfer Printing,100,719.11,11
+23,8,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,UV Printing,2000,93.32,28
+24,8,PACKAGING,Gift Box,Corrugated Board,Standard,Screen Printing,5000,137.52,25
+25,9,BAGS,Laptop Backpack,Nylon,Large,Heat Transfer Printing,500,1317.54,28
+26,9,BAGS,Laptop Backpack,Polyester,Large,Embroidery,250,311.89,18
+27,9,BAGS,Laptop Backpack,Nylon,Large,Heat Transfer Printing,500,1316.12,29
+28,10,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Screen Printing,250,539.3,29
+29,10,BAGS,Duffel Bag,Cotton Canvas,Large,Heat Transfer Printing,500,330.86,30
+30,10,PACKAGING,Eco Packaging Box,Kraft Paper,Standard,Screen Printing,1000,65.36,15
+31,10,BAGS,Drawstring Bag,Cotton Canvas,Medium,Screen Printing,500,659.33,16
+32,11,BAGS,Cotton Tote Bag,Cotton Canvas,Medium,Embroidery,500,1294.62,17
+33,11,BAGS,Duffel Bag,Cotton Canvas,Large,Heat Transfer Printing,100,317.51,10
+34,12,BAGS,Drawstring Bag,Cotton Canvas,Large,Embroidery,100,1315.27,21
+35,12,BAGS,Laptop Backpack,Nylon,Medium,Embroidery,250,278.55,20
+36,12,BOTTLES,Copper Bottle (1 L),Copper,1 L,Laser Engraving,50,627.8,22
+37,13,PACKAGING,Gift Box,Corrugated Board,Standard,UV Printing,2000,31.07,5
+38,13,BAGS,Cotton Tote Bag,Cotton Canvas,Medium,Heat Transfer Printing,100,1395.74,12
+39,13,BAGS,Laptop Backpack,Polyester,Medium,Screen Printing,250,1481.63,30
+40,13,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Embroidery,250,630.74,14
+41,14,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Laser Engraving,500,767.79,21
+42,14,BOTTLES,Copper Bottle (1 L),Copper,1 L,UV Printing,100,306.64,17
+43,14,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,UV Printing,500,701.74,12
+44,14,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Screen Printing,100,549.25,5
+45,15,BOTTLES,Stainless Steel Bottle (1 L),Stainless Steel 304,1 L,Laser Engraving,500,225.83,14
+46,15,BAGS,Duffel Bag,Cotton Canvas,Medium,Embroidery,250,367.95,8
+47,15,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Embroidery,500,192.15,30
+48,16,BAGS,Drawstring Bag,Cotton Canvas,Medium,Screen Printing,2000,178.66,19
+49,16,BOTTLES,Bamboo Bottle (750 ml),Bamboo + Steel,750 ml,Screen Printing,2000,394.84,15
+50,16,BAGS,Duffel Bag,Polyester,Medium,Embroidery,5000,719.36,18
+51,17,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Screen Printing,200,316.0,20
+52,17,BAGS,Duffel Bag,Cotton Canvas,Medium,Embroidery,200,1194.31,21
+53,17,BAGS,Laptop Backpack,Nylon,Medium,Heat Transfer Printing,100,1066.68,15
+54,18,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,Screen Printing,200,86.96,11
+55,18,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,500,39.15,7
+56,18,PACKAGING,Eco Packaging Box,Kraft Paper,Standard,Screen Printing,200,84.02,12
+57,18,BOTTLES,Copper Bottle (1 L),Copper,1 L,Laser Engraving,1000,594.77,7
+58,19,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Embroidery,200,198.87,17
+59,19,BOTTLES,Copper Bottle (1 L),Copper,1 L,UV Printing,1000,509.01,14
+60,19,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Screen Printing,200,97.57,21
+61,20,PACKAGING,Eco Packaging Box,Kraft Paper,Standard,UV Printing,500,71.19,14
+62,20,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,Screen Printing,1000,48.43,20
+63,21,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,500,40.07,21
+64,21,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,200,21.61,14
+65,21,BAGS,Cotton Tote Bag,Cotton Canvas,Medium,Embroidery,200,203.08,16
+66,22,BOTTLES,Stainless Steel Bottle (1 L),Stainless Steel 304,1 L,Laser Engraving,200,300.04,15
+67,22,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,UV Printing,1000,190.78,19
+68,22,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,UV Printing,200,202.31,19
+69,22,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Laser Engraving,200,330.72,18
+70,23,BAGS,Drawstring Bag,Cotton Canvas,Large,Embroidery,500,278.22,14
+71,23,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Screen Printing,1000,274.63,15
+72,23,BOTTLES,Stainless Steel Bottle (1 L),Stainless Steel 304,1 L,Laser Engraving,1000,234.79,20
+73,23,BAGS,Laptop Backpack,Nylon,Large,Embroidery,1000,1243.79,17
+74,24,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Heat Transfer Printing,500,194.84,17
+75,24,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,200,20.67,15
+76,25,BOTTLES,Bamboo Bottle (750 ml),Bamboo + Steel,750 ml,UV Printing,1000,561.92,21
+77,25,BOTTLES,Copper Bottle (1 L),Copper,1 L,UV Printing,1000,855.54,15
+78,25,BOTTLES,Bamboo Bottle (750 ml),Bamboo + Steel,750 ml,Screen Printing,1000,408.64,21
+79,25,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Screen Printing,500,339.82,15
+80,26,BOTTLES,Stainless Steel Bottle (1 L),Stainless Steel 304,1 L,Screen Printing,500,329.28,14
+81,26,BOTTLES,Bamboo Bottle (750 ml),Bamboo + Steel,750 ml,Laser Engraving,500,588.65,20
+82,27,BAGS,Cotton Tote Bag,Cotton Canvas,Medium,Screen Printing,200,172.97,18
+83,27,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Embroidery,200,181.59,18
+84,27,BAGS,Cotton Tote Bag,Cotton Canvas,Medium,Embroidery,200,211.4,16
+85,27,BAGS,Cotton Tote Bag,Cotton Canvas,Medium,Screen Printing,500,143.85,17
+86,28,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,UV Printing,1000,85.18,17
+87,28,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,Screen Printing,500,99.74,20
+88,28,PACKAGING,Eco Packaging Box,Corrugated Board,Standard,Screen Printing,1000,64.85,17
+89,28,PACKAGING,Eco Packaging Box,Kraft Paper,Standard,UV Printing,500,98.98,16
+90,29,PACKAGING,Eco Packaging Box,Kraft Paper,Standard,UV Printing,1000,30.08,19
+91,29,PACKAGING,Eco Packaging Box,Corrugated Board,Standard,Screen Printing,500,77.72,21
+92,29,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,Screen Printing,1000,14.73,18
+93,29,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,Screen Printing,1000,29.24,17
+94,30,BAGS,Laptop Backpack,Polyester,Medium,Embroidery,1000,1199.25,12
+95,30,BAGS,Drawstring Bag,Nylon,Large,Heat Transfer Printing,200,227.77,9
+96,30,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Embroidery,200,122.13,12
+97,31,BOTTLES,Bamboo Bottle (750 ml),Bamboo + Steel,750 ml,UV Printing,1000,468.56,18
+98,31,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,UV Printing,1000,186.09,20
+99,31,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Laser Engraving,1000,273.91,17
+100,32,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,500,32.33,17
+101,32,BAGS,Duffel Bag,Cotton Canvas,Medium,Screen Printing,1000,1045.4,19
+102,32,BAGS,Cotton Tote Bag,Cotton Canvas,Medium,Heat Transfer Printing,500,111.61,15
+103,32,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Laser Engraving,200,337.75,20
+104,33,BAGS,Duffel Bag,Cotton Canvas,Medium,Heat Transfer Printing,200,952.38,8
+105,33,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,1000,36.64,12
+106,33,PACKAGING,Eco Packaging Box,Kraft Paper,Standard,Screen Printing,500,47.23,7
+107,34,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Laser Engraving,500,204.07,16
+108,34,BOTTLES,Bamboo Bottle (750 ml),Bamboo + Steel,750 ml,Laser Engraving,200,323.52,18
+109,35,PACKAGING,Gift Box,Corrugated Board,Standard,UV Printing,1000,29.22,20
+110,35,PACKAGING,Gift Box,Corrugated Board,Standard,Screen Printing,1000,102.36,14
+111,35,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,Screen Printing,500,43.96,20
+112,35,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,UV Printing,200,216.75,17
+113,36,PACKAGING,Eco Packaging Box,Kraft Paper,Standard,UV Printing,1000,51.9,27
+114,36,PACKAGING,Gift Box,Corrugated Board,Standard,Screen Printing,5000,80.97,23
+115,37,PACKAGING,Eco Packaging Box,Corrugated Board,Standard,UV Printing,500,77.48,20
+116,37,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,UV Printing,1000,39.17,20
+117,37,PACKAGING,Gift Box,Corrugated Board,Standard,Screen Printing,200,119.81,16
+118,37,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,Screen Printing,500,23.7,16
+119,38,BOTTLES,Copper Bottle (1 L),Copper,1 L,UV Printing,500,783.5,11
+120,38,PACKAGING,Eco Packaging Box,Corrugated Board,Standard,UV Printing,200,46.46,12
+121,38,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,UV Printing,200,59.13,12
+122,39,BAGS,Duffel Bag,Polyester,Medium,Embroidery,100,1000.09,17
+123,39,BAGS,Laptop Backpack,Polyester,Medium,Screen Printing,100,1161.43,18
+124,39,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Heat Transfer Printing,100,194.89,19
+125,40,BAGS,Duffel Bag,Polyester,Large,Heat Transfer Printing,200,806.19,16
+126,40,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,UV Printing,200,74.28,15
+127,40,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,Screen Printing,1000,11.49,21
+128,40,BOTTLES,Copper Bottle (1 L),Copper,1 L,UV Printing,1000,507.93,16
+129,41,BAGS,Drawstring Bag,Cotton Canvas,Medium,Heat Transfer Printing,500,231.76,14
+130,41,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Screen Printing,200,173.45,18
+131,41,PACKAGING,Eco Packaging Box,Kraft Paper,Standard,UV Printing,1000,91.85,18
+132,41,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,UV Printing,200,40.08,15
+133,42,BOTTLES,Copper Bottle (1 L),Copper,1 L,Laser Engraving,500,591.61,14
+134,42,BOTTLES,Stainless Steel Bottle (1 L),Stainless Steel 304,1 L,Screen Printing,500,327.16,19
+135,42,BOTTLES,Stainless Steel Bottle (1 L),Stainless Steel 304,1 L,Screen Printing,1000,203.76,18
+136,42,BOTTLES,Copper Bottle (1 L),Copper,1 L,Laser Engraving,1000,663.37,15
+137,43,PACKAGING,Eco Packaging Box,Corrugated Board,Standard,UV Printing,200,47.31,21
+138,43,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,UV Printing,200,19.9,21
+139,43,PACKAGING,Gift Box,Corrugated Board,Standard,Screen Printing,500,49.05,14
+140,43,PACKAGING,Gift Box,Corrugated Board,Standard,Screen Printing,1000,114.1,16
+141,44,BOTTLES,Copper Bottle (1 L),Copper,1 L,Screen Printing,5000,601.87,21
+142,44,BOTTLES,Stainless Steel Bottle (1 L),Stainless Steel 304,1 L,Screen Printing,5000,219.79,18
+143,44,BOTTLES,Stainless Steel Bottle (1 L),Stainless Steel 304,1 L,UV Printing,5000,222.15,20
+144,45,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,200,12.74,20
+145,45,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,Screen Printing,500,36.23,18
+146,45,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,200,45.29,14
+147,45,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,Screen Printing,500,93.38,15
+148,46,BAGS,Cotton Tote Bag,Cotton Canvas,Medium,Heat Transfer Printing,200,247.79,20
+149,46,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,200,33.16,19
+150,47,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,500,16.1,14
+151,47,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,200,39.52,19
+152,48,BAGS,Duffel Bag,Polyester,Medium,Heat Transfer Printing,200,634.4,15
+153,48,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Screen Printing,500,214.52,17
+154,48,BAGS,Drawstring Bag,Nylon,Large,Screen Printing,1000,179.05,18
+155,49,BOTTLES,Copper Bottle (1 L),Copper,1 L,Screen Printing,200,672.7,20
+156,49,BOTTLES,Copper Bottle (1 L),Copper,1 L,Laser Engraving,200,577.64,16
+157,49,BOTTLES,Copper Bottle (1 L),Copper,1 L,Laser Engraving,1000,759.25,19
+158,50,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,UV Printing,2000,284.18,34
+159,50,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Laser Engraving,5000,317.44,25
+160,50,PACKAGING,Gift Box,Corrugated Board,Standard,UV Printing,5000,79.13,25
+161,50,BOTTLES,Stainless Steel Bottle (1 L),Stainless Steel 304,1 L,Laser Engraving,2000,230.79,21
+162,51,BOTTLES,Bamboo Bottle (750 ml),Bamboo + Steel,750 ml,Laser Engraving,500,462.55,16
+163,51,BOTTLES,Bamboo Bottle (750 ml),Bamboo + Steel,750 ml,UV Printing,500,504.85,17
+164,51,BOTTLES,Copper Bottle (1 L),Copper,1 L,Screen Printing,1000,500.39,17
+165,52,BOTTLES,Stainless Steel Bottle (1 L),Stainless Steel 304,1 L,Screen Printing,500,264.33,15
+166,52,BAGS,Duffel Bag,Cotton Canvas,Medium,Heat Transfer Printing,200,738.44,15
+167,52,BAGS,Drawstring Bag,Cotton Canvas,Medium,Embroidery,1000,230.3,14
+168,53,PACKAGING,Eco Packaging Box,Kraft Paper,Standard,UV Printing,1000,62.28,22
+169,53,PACKAGING,Gift Box,Corrugated Board,Standard,Screen Printing,1000,104.02,35
+170,53,BAGS,Laptop Backpack,Nylon,Large,Heat Transfer Printing,1000,1153.46,32
+171,54,BOTTLES,Copper Bottle (1 L),Copper,1 L,Laser Engraving,200,466.18,19
+172,54,BOTTLES,Copper Bottle (1 L),Copper,1 L,Screen Printing,500,556.43,18
+173,54,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Screen Printing,500,279.1,14
+174,54,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Screen Printing,200,322.68,15
+175,55,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,Screen Printing,200,16.42,15
+176,55,PACKAGING,Gift Box,Corrugated Board,Standard,UV Printing,200,92.1,14
+177,55,BAGS,Drawstring Bag,Nylon,Medium,Embroidery,200,228.94,14
+178,56,PACKAGING,Gift Box,Corrugated Board,Standard,Screen Printing,1000,46.62,8
+179,56,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,1000,32.44,8
+180,56,BOTTLES,Bamboo Bottle (750 ml),Bamboo + Steel,750 ml,UV Printing,1000,564.69,12
+181,56,BAGS,Duffel Bag,Polyester,Large,Screen Printing,1000,478.58,9
+182,57,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,Screen Printing,200,28.72,14
+183,57,BOTTLES,Stainless Steel Bottle (750 ml),Stainless Steel 304,750 ml,Laser Engraving,1000,212.51,21
+184,57,PACKAGING,Gift Box,Corrugated Board,Standard,Screen Printing,200,55.86,21
+185,58,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,Screen Printing,1000,52.34,17
+186,58,PACKAGING,Gift Box,Corrugated Board,Standard,UV Printing,500,85.98,15
+187,59,BAGS,Drawstring Bag,Nylon,Large,Heat Transfer Printing,500,194.34,20
+188,59,BAGS,Drawstring Bag,Nylon,Large,Heat Transfer Printing,500,159.45,15
+189,59,BAGS,Cotton Tote Bag,Cotton Canvas,Large,Heat Transfer Printing,200,139.39,21
+190,59,BAGS,Drawstring Bag,Nylon,Medium,Heat Transfer Printing,500,127.28,18
+191,60,PACKAGING,Corrugated Shipping Box,Corrugated Board,Standard,UV Printing,200,70.92,15
+192,60,PACKAGING,Gift Box,Corrugated Board,Standard,UV Printing,200,24.37,14
+193,60,PACKAGING,Paper Gift Bag,Kraft Paper,Standard,UV Printing,1000,49.14,21

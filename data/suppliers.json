@@ -1,0 +1,846 @@
+[
+    {
+        "supplier_id": "SUP-001",
+        "supplier_name": "Apex Semiconductor Solutions",
+        "country": "Taiwan",
+        "region": "East Asia",
+        "industry": "Manufacturing",
+        "primary_category": "Electronics",
+        "secondary_categories": [
+            "Industrial Equipment",
+            "Raw Materials"
+        ],
+        "years_in_business": 18,
+        "annual_revenue_usd": 450000000.0,
+        "credit_rating": "A+",
+        "production_capacity": 1000000,
+        "current_utilisation": 78.0,
+        "lead_time": 14,
+        "manufacturing_processes": [
+            "Injection Molding",
+            "Laser Cutting",
+            "Stamping"
+        ],
+        "erp_system": "SAP S/4HANA",
+        "certifications": [
+            "ISO 14001",
+            "IATF 16949",
+            "REACH",
+            "ISO 9001",
+            "ISO 27001",
+            "RoHS"
+        ],
+        "esg_score": 95.0,
+        "innovation_score": 96.0,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 1.2,
+        "financial_risk": 2.5,
+        "compliance_status": "Compliant",
+        "delivery_performance": 98.5,
+        "quality_metrics": 0.05,
+        "scores": {
+            "quality": 99.5,
+            "delivery": 98.5,
+            "capacity": 22.0,
+            "financial": 50.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-002",
+        "supplier_name": "Stellar Precision Tooling",
+        "country": "Germany",
+        "region": "Europe",
+        "industry": "Manufacturing",
+        "primary_category": "Mechanical Components",
+        "secondary_categories": [
+            "Electronics",
+            "Logistics",
+            "Industrial Equipment"
+        ],
+        "years_in_business": 5,
+        "annual_revenue_usd": 3000000.0,
+        "credit_rating": "C",
+        "production_capacity": 50000,
+        "current_utilisation": 85.0,
+        "lead_time": 21,
+        "manufacturing_processes": [
+            "Laser Cutting",
+            "SMT Assembly"
+        ],
+        "erp_system": "SAP S/4HANA",
+        "certifications": [
+            "ISO 9001",
+            "RoHS"
+        ],
+        "esg_score": 82.0,
+        "innovation_score": 75.0,
+        "business_continuity_status": "Basic",
+        "geographic_risk": 6.3,
+        "financial_risk": 2.1,
+        "compliance_status": "Compliant",
+        "delivery_performance": 93.0,
+        "quality_metrics": 0.02,
+        "scores": {
+            "quality": 99.8,
+            "delivery": 93.0,
+            "capacity": 15.0,
+            "financial": 50.0,
+            "compliance": 60.0
+        }
+    },
+    {
+        "supplier_id": "SUP-003",
+        "supplier_name": "GreenLogistics Corp",
+        "country": "United States",
+        "region": "North America",
+        "industry": "Manufacturing",
+        "primary_category": "Packaging",
+        "secondary_categories": [
+            "Logistics"
+        ],
+        "years_in_business": 12,
+        "annual_revenue_usd": 95000000.0,
+        "credit_rating": "AA",
+        "production_capacity": 200000,
+        "current_utilisation": 92.0,
+        "lead_time": 30,
+        "manufacturing_processes": [
+            "SMT Assembly"
+        ],
+        "erp_system": "Microsoft Dynamics 365",
+        "certifications": [
+            "ISO 14001",
+            "ISO 45001"
+        ],
+        "esg_score": 98.0,
+        "innovation_score": 85.0,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 5.2,
+        "financial_risk": 6.6,
+        "compliance_status": "Compliant",
+        "delivery_performance": 72.0,
+        "quality_metrics": 1.5,
+        "scores": {
+            "quality": 85.0,
+            "delivery": 72.0,
+            "capacity": 8.0,
+            "financial": 80.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-004",
+        "supplier_name": "Volatile Metals Vietnam",
+        "country": "Vietnam",
+        "region": "Southeast Asia",
+        "industry": "Manufacturing",
+        "primary_category": "Logistics",
+        "secondary_categories": [
+            "Mechanical Components",
+            "Raw Materials"
+        ],
+        "years_in_business": 3,
+        "annual_revenue_usd": 8000000.0,
+        "credit_rating": "B-",
+        "production_capacity": 120000,
+        "current_utilisation": 95.0,
+        "lead_time": 45,
+        "manufacturing_processes": [
+            "SMT Assembly",
+            "Laser Cutting",
+            "CNC Milling"
+        ],
+        "erp_system": "SAP S/4HANA",
+        "certifications": [
+            "ISO 9001"
+        ],
+        "esg_score": 45.0,
+        "innovation_score": 30.0,
+        "business_continuity_status": "Basic",
+        "geographic_risk": 1.3,
+        "financial_risk": 2.6,
+        "compliance_status": "Compliant",
+        "delivery_performance": 79.5,
+        "quality_metrics": 3.2,
+        "scores": {
+            "quality": 68.0,
+            "delivery": 79.5,
+            "capacity": 5.0,
+            "financial": 50.0,
+            "compliance": 60.0
+        }
+    },
+    {
+        "supplier_id": "SUP-005",
+        "supplier_name": "Nova Components",
+        "country": "India",
+        "region": "South Asia",
+        "industry": "Manufacturing",
+        "primary_category": "Industrial Equipment",
+        "secondary_categories": [
+            "Electronics",
+            "Mechanical Components",
+            "Packaging"
+        ],
+        "years_in_business": 1,
+        "annual_revenue_usd": 1500000.0,
+        "credit_rating": "NR",
+        "production_capacity": 100000,
+        "current_utilisation": 40.0,
+        "lead_time": 15,
+        "manufacturing_processes": [
+            "CNC Milling",
+            "SMT Assembly"
+        ],
+        "erp_system": "Microsoft Dynamics 365",
+        "certifications": [
+            "ISO 9001"
+        ],
+        "esg_score": 70.0,
+        "innovation_score": 80.0,
+        "business_continuity_status": "Basic",
+        "geographic_risk": 2.5,
+        "financial_risk": 2.9,
+        "compliance_status": "Under Review",
+        "delivery_performance": 90.0,
+        "quality_metrics": 1.0,
+        "scores": {
+            "quality": 90.0,
+            "delivery": 90.0,
+            "capacity": 60.0,
+            "financial": 50.0,
+            "compliance": 60.0
+        }
+    },
+    {
+        "supplier_id": "SUP-006",
+        "supplier_name": "Supplier Partner 6",
+        "country": "Germany",
+        "region": "Europe",
+        "industry": "Manufacturing",
+        "primary_category": "Raw Materials",
+        "secondary_categories": [
+            "Electronics",
+            "Packaging"
+        ],
+        "years_in_business": 20,
+        "annual_revenue_usd": 10000000.0,
+        "credit_rating": "B",
+        "production_capacity": 150000,
+        "current_utilisation": 72.0,
+        "lead_time": 12,
+        "manufacturing_processes": [
+            "CNC Milling",
+            "Stamping"
+        ],
+        "erp_system": "Infor CloudSuite",
+        "certifications": [
+            "RoHS",
+            "IATF 16949"
+        ],
+        "esg_score": 52.2,
+        "innovation_score": 82.9,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 7.2,
+        "financial_risk": 5.5,
+        "compliance_status": "Compliant",
+        "delivery_performance": 86.9,
+        "quality_metrics": 3.1,
+        "scores": {
+            "quality": 69.0,
+            "delivery": 86.9,
+            "capacity": 28.0,
+            "financial": 50.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-007",
+        "supplier_name": "Supplier Partner 7",
+        "country": "United States",
+        "region": "North America",
+        "industry": "Manufacturing",
+        "primary_category": "Electronics",
+        "secondary_categories": [],
+        "years_in_business": 15,
+        "annual_revenue_usd": 50000000.0,
+        "credit_rating": "AA",
+        "production_capacity": 50000,
+        "current_utilisation": 64.6,
+        "lead_time": 15,
+        "manufacturing_processes": [
+            "Stamping",
+            "Laser Cutting",
+            "SMT Assembly"
+        ],
+        "erp_system": "Epicor ERP",
+        "certifications": [
+            "ISO 9001",
+            "ISO 27001",
+            "REACH",
+            "IATF 16949"
+        ],
+        "esg_score": 69.7,
+        "innovation_score": 80.2,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 7.0,
+        "financial_risk": 1.1,
+        "compliance_status": "Compliant",
+        "delivery_performance": 97.0,
+        "quality_metrics": 0.64,
+        "scores": {
+            "quality": 93.6,
+            "delivery": 97.0,
+            "capacity": 35.400000000000006,
+            "financial": 80.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-008",
+        "supplier_name": "Supplier Partner 8",
+        "country": "Germany",
+        "region": "Europe",
+        "industry": "Manufacturing",
+        "primary_category": "Mechanical Components",
+        "secondary_categories": [
+            "Electronics",
+            "Industrial Equipment"
+        ],
+        "years_in_business": 16,
+        "annual_revenue_usd": 10000000.0,
+        "credit_rating": "BBB",
+        "production_capacity": 50000,
+        "current_utilisation": 75.2,
+        "lead_time": 13,
+        "manufacturing_processes": [
+            "CNC Milling",
+            "Anodizing",
+            "SMT Assembly"
+        ],
+        "erp_system": "Oracle NetSuite",
+        "certifications": [
+            "RoHS",
+            "REACH",
+            "IATF 16949"
+        ],
+        "esg_score": 78.8,
+        "innovation_score": 88.9,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 4.8,
+        "financial_risk": 6.5,
+        "compliance_status": "Compliant",
+        "delivery_performance": 82.0,
+        "quality_metrics": 2.92,
+        "scores": {
+            "quality": 70.8,
+            "delivery": 82.0,
+            "capacity": 24.799999999999997,
+            "financial": 50.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-009",
+        "supplier_name": "Supplier Partner 9",
+        "country": "South Korea",
+        "region": "East Asia",
+        "industry": "Manufacturing",
+        "primary_category": "Packaging",
+        "secondary_categories": [
+            "Electronics"
+        ],
+        "years_in_business": 12,
+        "annual_revenue_usd": 10000000.0,
+        "credit_rating": "AAA",
+        "production_capacity": 50000,
+        "current_utilisation": 89.3,
+        "lead_time": 27,
+        "manufacturing_processes": [
+            "Laser Cutting",
+            "CNC Milling"
+        ],
+        "erp_system": "Microsoft Dynamics 365",
+        "certifications": [
+            "RoHS",
+            "ISO 14001"
+        ],
+        "esg_score": 53.2,
+        "innovation_score": 79.3,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 4.7,
+        "financial_risk": 5.2,
+        "compliance_status": "Compliant",
+        "delivery_performance": 85.6,
+        "quality_metrics": 2.31,
+        "scores": {
+            "quality": 76.9,
+            "delivery": 85.6,
+            "capacity": 10.700000000000003,
+            "financial": 80.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-010",
+        "supplier_name": "Supplier Partner 10",
+        "country": "Vietnam",
+        "region": "Southeast Asia",
+        "industry": "Manufacturing",
+        "primary_category": "Logistics",
+        "secondary_categories": [
+            "Electronics",
+            "Mechanical Components",
+            "Packaging",
+            "Industrial Equipment"
+        ],
+        "years_in_business": 14,
+        "annual_revenue_usd": 50000000.0,
+        "credit_rating": "BB",
+        "production_capacity": 500000,
+        "current_utilisation": 66.9,
+        "lead_time": 17,
+        "manufacturing_processes": [
+            "Anodizing",
+            "Injection Molding",
+            "CNC Milling"
+        ],
+        "erp_system": "SAP S/4HANA",
+        "certifications": [
+            "ISO 9001"
+        ],
+        "esg_score": 52.6,
+        "innovation_score": 50.8,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 7.3,
+        "financial_risk": 7.0,
+        "compliance_status": "Compliant",
+        "delivery_performance": 88.8,
+        "quality_metrics": 1.07,
+        "scores": {
+            "quality": 89.3,
+            "delivery": 88.8,
+            "capacity": 33.099999999999994,
+            "financial": 50.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-011",
+        "supplier_name": "Supplier Partner 11",
+        "country": "Germany",
+        "region": "Europe",
+        "industry": "Manufacturing",
+        "primary_category": "Industrial Equipment",
+        "secondary_categories": [
+            "Raw Materials"
+        ],
+        "years_in_business": 18,
+        "annual_revenue_usd": 10000000.0,
+        "credit_rating": "NR",
+        "production_capacity": 150000,
+        "current_utilisation": 72.7,
+        "lead_time": 24,
+        "manufacturing_processes": [
+            "Anodizing",
+            "Injection Molding",
+            "Laser Cutting"
+        ],
+        "erp_system": "Infor CloudSuite",
+        "certifications": [
+            "RoHS"
+        ],
+        "esg_score": 53.8,
+        "innovation_score": 76.4,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 6.1,
+        "financial_risk": 6.6,
+        "compliance_status": "Compliant",
+        "delivery_performance": 89.1,
+        "quality_metrics": 1.69,
+        "scores": {
+            "quality": 83.1,
+            "delivery": 89.1,
+            "capacity": 27.299999999999997,
+            "financial": 50.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-012",
+        "supplier_name": "Supplier Partner 12",
+        "country": "Germany",
+        "region": "Europe",
+        "industry": "Manufacturing",
+        "primary_category": "Raw Materials",
+        "secondary_categories": [],
+        "years_in_business": 10,
+        "annual_revenue_usd": 10000000.0,
+        "credit_rating": "BBB",
+        "production_capacity": 500000,
+        "current_utilisation": 85.1,
+        "lead_time": 12,
+        "manufacturing_processes": [
+            "Stamping",
+            "CNC Milling"
+        ],
+        "erp_system": "Infor CloudSuite",
+        "certifications": [
+            "ISO 27001",
+            "ISO 14001"
+        ],
+        "esg_score": 53.9,
+        "innovation_score": 76.1,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 7.3,
+        "financial_risk": 2.2,
+        "compliance_status": "Compliant",
+        "delivery_performance": 94.1,
+        "quality_metrics": 3.44,
+        "scores": {
+            "quality": 65.6,
+            "delivery": 94.1,
+            "capacity": 14.900000000000006,
+            "financial": 50.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-013",
+        "supplier_name": "Supplier Partner 13",
+        "country": "Taiwan",
+        "region": "East Asia",
+        "industry": "Manufacturing",
+        "primary_category": "Electronics",
+        "secondary_categories": [
+            "Mechanical Components",
+            "Logistics"
+        ],
+        "years_in_business": 20,
+        "annual_revenue_usd": 150000000.0,
+        "credit_rating": "B",
+        "production_capacity": 500000,
+        "current_utilisation": 76.3,
+        "lead_time": 33,
+        "manufacturing_processes": [
+            "Laser Cutting",
+            "Anodizing"
+        ],
+        "erp_system": "Oracle NetSuite",
+        "certifications": [
+            "ISO 9001",
+            "REACH",
+            "IATF 16949"
+        ],
+        "esg_score": 58.7,
+        "innovation_score": 52.3,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 1.4,
+        "financial_risk": 4.6,
+        "compliance_status": "Compliant",
+        "delivery_performance": 89.3,
+        "quality_metrics": 0.84,
+        "scores": {
+            "quality": 91.6,
+            "delivery": 89.3,
+            "capacity": 23.700000000000003,
+            "financial": 50.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-014",
+        "supplier_name": "Supplier Partner 14",
+        "country": "United States",
+        "region": "North America",
+        "industry": "Manufacturing",
+        "primary_category": "Mechanical Components",
+        "secondary_categories": [
+            "Logistics",
+            "Raw Materials"
+        ],
+        "years_in_business": 10,
+        "annual_revenue_usd": 150000000.0,
+        "credit_rating": "BB",
+        "production_capacity": 150000,
+        "current_utilisation": 88.0,
+        "lead_time": 16,
+        "manufacturing_processes": [
+            "Anodizing"
+        ],
+        "erp_system": "Microsoft Dynamics 365",
+        "certifications": [
+            "ISO 27001",
+            "ISO 14001",
+            "ISO 45001"
+        ],
+        "esg_score": 76.3,
+        "innovation_score": 72.6,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 4.2,
+        "financial_risk": 7.5,
+        "compliance_status": "Compliant",
+        "delivery_performance": 82.6,
+        "quality_metrics": 0.42,
+        "scores": {
+            "quality": 95.8,
+            "delivery": 82.6,
+            "capacity": 12.0,
+            "financial": 50.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-015",
+        "supplier_name": "Supplier Partner 15",
+        "country": "Germany",
+        "region": "Europe",
+        "industry": "Manufacturing",
+        "primary_category": "Packaging",
+        "secondary_categories": [
+            "Mechanical Components"
+        ],
+        "years_in_business": 19,
+        "annual_revenue_usd": 50000000.0,
+        "credit_rating": "AA",
+        "production_capacity": 50000,
+        "current_utilisation": 73.1,
+        "lead_time": 27,
+        "manufacturing_processes": [
+            "Anodizing"
+        ],
+        "erp_system": "Epicor ERP",
+        "certifications": [
+            "RoHS",
+            "REACH",
+            "IATF 16949"
+        ],
+        "esg_score": 85.2,
+        "innovation_score": 64.8,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 3.1,
+        "financial_risk": 5.6,
+        "compliance_status": "Compliant",
+        "delivery_performance": 96.0,
+        "quality_metrics": 3.54,
+        "scores": {
+            "quality": 64.6,
+            "delivery": 96.0,
+            "capacity": 26.900000000000006,
+            "financial": 80.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-016",
+        "supplier_name": "Supplier Partner 16",
+        "country": "United States",
+        "region": "North America",
+        "industry": "Manufacturing",
+        "primary_category": "Logistics",
+        "secondary_categories": [
+            "Mechanical Components",
+            "Packaging"
+        ],
+        "years_in_business": 9,
+        "annual_revenue_usd": 150000000.0,
+        "credit_rating": "A",
+        "production_capacity": 50000,
+        "current_utilisation": 62.8,
+        "lead_time": 23,
+        "manufacturing_processes": [
+            "Anodizing"
+        ],
+        "erp_system": "Microsoft Dynamics 365",
+        "certifications": [
+            "ISO 9001",
+            "REACH",
+            "ISO 45001"
+        ],
+        "esg_score": 60.6,
+        "innovation_score": 69.5,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 2.1,
+        "financial_risk": 4.1,
+        "compliance_status": "Compliant",
+        "delivery_performance": 85.1,
+        "quality_metrics": 2.57,
+        "scores": {
+            "quality": 74.3,
+            "delivery": 85.1,
+            "capacity": 37.2,
+            "financial": 80.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-017",
+        "supplier_name": "Supplier Partner 17",
+        "country": "Brazil",
+        "region": "South America",
+        "industry": "Manufacturing",
+        "primary_category": "Industrial Equipment",
+        "secondary_categories": [
+            "Packaging",
+            "Logistics"
+        ],
+        "years_in_business": 4,
+        "annual_revenue_usd": 50000000.0,
+        "credit_rating": "BB",
+        "production_capacity": 50000,
+        "current_utilisation": 87.0,
+        "lead_time": 16,
+        "manufacturing_processes": [
+            "Laser Cutting",
+            "Stamping"
+        ],
+        "erp_system": "Epicor ERP",
+        "certifications": [
+            "ISO 9001",
+            "RoHS"
+        ],
+        "esg_score": 51.7,
+        "innovation_score": 64.6,
+        "business_continuity_status": "Basic",
+        "geographic_risk": 6.2,
+        "financial_risk": 7.5,
+        "compliance_status": "Compliant",
+        "delivery_performance": 90.3,
+        "quality_metrics": 1.78,
+        "scores": {
+            "quality": 82.2,
+            "delivery": 90.3,
+            "capacity": 13.0,
+            "financial": 50.0,
+            "compliance": 60.0
+        }
+    },
+    {
+        "supplier_id": "SUP-018",
+        "supplier_name": "Supplier Partner 18",
+        "country": "Vietnam",
+        "region": "Southeast Asia",
+        "industry": "Manufacturing",
+        "primary_category": "Raw Materials",
+        "secondary_categories": [
+            "Electronics",
+            "Mechanical Components",
+            "Packaging",
+            "Logistics"
+        ],
+        "years_in_business": 13,
+        "annual_revenue_usd": 50000000.0,
+        "credit_rating": "NR",
+        "production_capacity": 500000,
+        "current_utilisation": 63.2,
+        "lead_time": 37,
+        "manufacturing_processes": [
+            "CNC Milling",
+            "Anodizing"
+        ],
+        "erp_system": "Infor CloudSuite",
+        "certifications": [
+            "REACH"
+        ],
+        "esg_score": 59.9,
+        "innovation_score": 56.4,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 3.4,
+        "financial_risk": 6.7,
+        "compliance_status": "Compliant",
+        "delivery_performance": 92.0,
+        "quality_metrics": 2.97,
+        "scores": {
+            "quality": 70.3,
+            "delivery": 92.0,
+            "capacity": 36.8,
+            "financial": 50.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-019",
+        "supplier_name": "Supplier Partner 19",
+        "country": "Vietnam",
+        "region": "Southeast Asia",
+        "industry": "Manufacturing",
+        "primary_category": "Electronics",
+        "secondary_categories": [
+            "Packaging"
+        ],
+        "years_in_business": 11,
+        "annual_revenue_usd": 50000000.0,
+        "credit_rating": "B",
+        "production_capacity": 50000,
+        "current_utilisation": 63.5,
+        "lead_time": 18,
+        "manufacturing_processes": [
+            "Injection Molding"
+        ],
+        "erp_system": "Epicor ERP",
+        "certifications": [
+            "ISO 45001",
+            "IATF 16949"
+        ],
+        "esg_score": 83.7,
+        "innovation_score": 63.2,
+        "business_continuity_status": "Tested",
+        "geographic_risk": 4.0,
+        "financial_risk": 6.1,
+        "compliance_status": "Compliant",
+        "delivery_performance": 89.6,
+        "quality_metrics": 2.75,
+        "scores": {
+            "quality": 72.5,
+            "delivery": 89.6,
+            "capacity": 36.5,
+            "financial": 50.0,
+            "compliance": 95.0
+        }
+    },
+    {
+        "supplier_id": "SUP-020",
+        "supplier_name": "Supplier Partner 20",
+        "country": "China",
+        "region": "East Asia",
+        "industry": "Manufacturing",
+        "primary_category": "Mechanical Components",
+        "secondary_categories": [
+            "Packaging",
+            "Industrial Equipment"
+        ],
+        "years_in_business": 4,
+        "annual_revenue_usd": 150000000.0,
+        "credit_rating": "BBB",
+        "production_capacity": 500000,
+        "current_utilisation": 82.1,
+        "lead_time": 16,
+        "manufacturing_processes": [
+            "SMT Assembly",
+            "Injection Molding",
+            "Anodizing"
+        ],
+        "erp_system": "Epicor ERP",
+        "certifications": [
+            "ISO 9001",
+            "ISO 27001",
+            "ISO 45001"
+        ],
+        "esg_score": 71.5,
+        "innovation_score": 78.8,
+        "business_continuity_status": "Basic",
+        "geographic_risk": 3.2,
+        "financial_risk": 3.9,
+        "compliance_status": "Compliant",
+        "delivery_performance": 82.0,
+        "quality_metrics": 3.71,
+        "scores": {
+            "quality": 62.9,
+            "delivery": 82.0,
+            "capacity": 17.900000000000006,
+            "financial": 50.0,
+            "compliance": 60.0
+        }
+    }
+]

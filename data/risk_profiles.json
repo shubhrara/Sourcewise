@@ -1,0 +1,482 @@
+[
+    {
+        "supplier_id": "SUP-001",
+        "supplier_name": "Apex Semiconductor Solutions",
+        "financial_risk": 2.5,
+        "operational_risk": 2.1,
+        "geographic_risk": 1.2,
+        "esg_risk": 0.5,
+        "cybersecurity_risk": 4.2,
+        "compliance_risk": 2.2,
+        "business_continuity_risk": 4.7,
+        "supply_chain_risk": 3.5,
+        "political_risk": 5.1,
+        "natural_disaster_risk": 2.7,
+        "overall_risk_score": 6.2,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-002",
+        "supplier_name": "Stellar Precision Tooling",
+        "financial_risk": 2.1,
+        "operational_risk": 2.2,
+        "geographic_risk": 6.3,
+        "esg_risk": 1.8,
+        "cybersecurity_risk": 3.3,
+        "compliance_risk": 4.0,
+        "business_continuity_risk": 3.0,
+        "supply_chain_risk": 1.7,
+        "political_risk": 3.7,
+        "natural_disaster_risk": 3.1,
+        "overall_risk_score": 15.1,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-003",
+        "supplier_name": "GreenLogistics Corp",
+        "financial_risk": 6.6,
+        "operational_risk": 3.2,
+        "geographic_risk": 5.2,
+        "esg_risk": 0.2,
+        "cybersecurity_risk": 3.2,
+        "compliance_risk": 2.4,
+        "business_continuity_risk": 2.3,
+        "supply_chain_risk": 1.9,
+        "political_risk": 4.5,
+        "natural_disaster_risk": 4.4,
+        "overall_risk_score": 20.7,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-004",
+        "supplier_name": "Volatile Metals Vietnam",
+        "financial_risk": 2.6,
+        "operational_risk": 1.9,
+        "geographic_risk": 1.3,
+        "esg_risk": 5.5,
+        "cybersecurity_risk": 4.1,
+        "compliance_risk": 1.1,
+        "business_continuity_risk": 4.0,
+        "supply_chain_risk": 4.5,
+        "political_risk": 5.1,
+        "natural_disaster_risk": 3.3,
+        "overall_risk_score": 13.4,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-005",
+        "supplier_name": "Nova Components",
+        "financial_risk": 2.9,
+        "operational_risk": 3.7,
+        "geographic_risk": 2.5,
+        "esg_risk": 3.0,
+        "cybersecurity_risk": 4.3,
+        "compliance_risk": 3.9,
+        "business_continuity_risk": 3.0,
+        "supply_chain_risk": 1.2,
+        "political_risk": 3.5,
+        "natural_disaster_risk": 4.5,
+        "overall_risk_score": 12.1,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-006",
+        "supplier_name": "Supplier Partner 6",
+        "financial_risk": 5.5,
+        "operational_risk": 4.5,
+        "geographic_risk": 7.2,
+        "esg_risk": 4.8,
+        "cybersecurity_risk": 4.5,
+        "compliance_risk": 2.3,
+        "business_continuity_risk": 3.1,
+        "supply_chain_risk": 3.3,
+        "political_risk": 4.6,
+        "natural_disaster_risk": 3.5,
+        "overall_risk_score": 25.1,
+        "overall_risk_rating": "Medium",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-007",
+        "supplier_name": "Supplier Partner 7",
+        "financial_risk": 1.1,
+        "operational_risk": 3.6,
+        "geographic_risk": 7.0,
+        "esg_risk": 3.0,
+        "cybersecurity_risk": 1.6,
+        "compliance_risk": 2.4,
+        "business_continuity_risk": 4.9,
+        "supply_chain_risk": 2.7,
+        "political_risk": 4.5,
+        "natural_disaster_risk": 4.9,
+        "overall_risk_score": 15.5,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-008",
+        "supplier_name": "Supplier Partner 8",
+        "financial_risk": 6.5,
+        "operational_risk": 4.4,
+        "geographic_risk": 4.8,
+        "esg_risk": 2.1,
+        "cybersecurity_risk": 4.4,
+        "compliance_risk": 3.6,
+        "business_continuity_risk": 2.5,
+        "supply_chain_risk": 2.6,
+        "political_risk": 4.6,
+        "natural_disaster_risk": 5.6,
+        "overall_risk_score": 20.9,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-009",
+        "supplier_name": "Supplier Partner 9",
+        "financial_risk": 5.2,
+        "operational_risk": 4.5,
+        "geographic_risk": 4.7,
+        "esg_risk": 4.7,
+        "cybersecurity_risk": 1.1,
+        "compliance_risk": 1.2,
+        "business_continuity_risk": 3.5,
+        "supply_chain_risk": 5.6,
+        "political_risk": 6.0,
+        "natural_disaster_risk": 5.5,
+        "overall_risk_score": 21.0,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-010",
+        "supplier_name": "Supplier Partner 10",
+        "financial_risk": 7.0,
+        "operational_risk": 2.7,
+        "geographic_risk": 7.3,
+        "esg_risk": 4.7,
+        "cybersecurity_risk": 1.4,
+        "compliance_risk": 2.9,
+        "business_continuity_risk": 4.5,
+        "supply_chain_risk": 3.2,
+        "political_risk": 4.5,
+        "natural_disaster_risk": 6.4,
+        "overall_risk_score": 27.3,
+        "overall_risk_rating": "Medium",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-011",
+        "supplier_name": "Supplier Partner 11",
+        "financial_risk": 6.6,
+        "operational_risk": 1.2,
+        "geographic_risk": 6.1,
+        "esg_risk": 4.6,
+        "cybersecurity_risk": 4.2,
+        "compliance_risk": 1.9,
+        "business_continuity_risk": 2.5,
+        "supply_chain_risk": 1.7,
+        "political_risk": 3.7,
+        "natural_disaster_risk": 4.4,
+        "overall_risk_score": 24.8,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-012",
+        "supplier_name": "Supplier Partner 12",
+        "financial_risk": 2.2,
+        "operational_risk": 4.2,
+        "geographic_risk": 7.3,
+        "esg_risk": 4.6,
+        "cybersecurity_risk": 1.7,
+        "compliance_risk": 1.2,
+        "business_continuity_risk": 4.5,
+        "supply_chain_risk": 4.1,
+        "political_risk": 2.2,
+        "natural_disaster_risk": 6.5,
+        "overall_risk_score": 19.4,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-013",
+        "supplier_name": "Supplier Partner 13",
+        "financial_risk": 4.6,
+        "operational_risk": 1.6,
+        "geographic_risk": 1.4,
+        "esg_risk": 4.1,
+        "cybersecurity_risk": 2.8,
+        "compliance_risk": 1.8,
+        "business_continuity_risk": 2.0,
+        "supply_chain_risk": 1.0,
+        "political_risk": 5.0,
+        "natural_disaster_risk": 6.4,
+        "overall_risk_score": 14.2,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-014",
+        "supplier_name": "Supplier Partner 14",
+        "financial_risk": 7.5,
+        "operational_risk": 3.7,
+        "geographic_risk": 4.2,
+        "esg_risk": 2.4,
+        "cybersecurity_risk": 1.6,
+        "compliance_risk": 2.3,
+        "business_continuity_risk": 2.4,
+        "supply_chain_risk": 3.9,
+        "political_risk": 4.2,
+        "natural_disaster_risk": 3.5,
+        "overall_risk_score": 21.7,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-015",
+        "supplier_name": "Supplier Partner 15",
+        "financial_risk": 5.6,
+        "operational_risk": 2.0,
+        "geographic_risk": 3.1,
+        "esg_risk": 1.5,
+        "cybersecurity_risk": 4.4,
+        "compliance_risk": 1.6,
+        "business_continuity_risk": 2.5,
+        "supply_chain_risk": 3.4,
+        "political_risk": 2.2,
+        "natural_disaster_risk": 4.4,
+        "overall_risk_score": 14.9,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-016",
+        "supplier_name": "Supplier Partner 16",
+        "financial_risk": 4.1,
+        "operational_risk": 3.3,
+        "geographic_risk": 2.1,
+        "esg_risk": 3.9,
+        "cybersecurity_risk": 5.0,
+        "compliance_risk": 1.9,
+        "business_continuity_risk": 4.9,
+        "supply_chain_risk": 4.3,
+        "political_risk": 2.4,
+        "natural_disaster_risk": 4.4,
+        "overall_risk_score": 14.7,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-017",
+        "supplier_name": "Supplier Partner 17",
+        "financial_risk": 7.5,
+        "operational_risk": 3.7,
+        "geographic_risk": 6.2,
+        "esg_risk": 4.8,
+        "cybersecurity_risk": 4.0,
+        "compliance_risk": 1.1,
+        "business_continuity_risk": 3.4,
+        "supply_chain_risk": 3.5,
+        "political_risk": 5.5,
+        "natural_disaster_risk": 2.7,
+        "overall_risk_score": 26.4,
+        "overall_risk_rating": "Medium",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-018",
+        "supplier_name": "Supplier Partner 18",
+        "financial_risk": 6.7,
+        "operational_risk": 4.2,
+        "geographic_risk": 3.4,
+        "esg_risk": 4.0,
+        "cybersecurity_risk": 3.4,
+        "compliance_risk": 2.1,
+        "business_continuity_risk": 3.5,
+        "supply_chain_risk": 4.1,
+        "political_risk": 4.4,
+        "natural_disaster_risk": 5.3,
+        "overall_risk_score": 20.0,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-019",
+        "supplier_name": "Supplier Partner 19",
+        "financial_risk": 6.1,
+        "operational_risk": 3.6,
+        "geographic_risk": 4.0,
+        "esg_risk": 1.6,
+        "cybersecurity_risk": 4.4,
+        "compliance_risk": 2.9,
+        "business_continuity_risk": 4.6,
+        "supply_chain_risk": 4.2,
+        "political_risk": 2.5,
+        "natural_disaster_risk": 3.6,
+        "overall_risk_score": 17.8,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    },
+    {
+        "supplier_id": "SUP-020",
+        "supplier_name": "Supplier Partner 20",
+        "financial_risk": 3.9,
+        "operational_risk": 3.3,
+        "geographic_risk": 3.2,
+        "esg_risk": 2.9,
+        "cybersecurity_risk": 3.9,
+        "compliance_risk": 1.3,
+        "business_continuity_risk": 2.2,
+        "supply_chain_risk": 4.7,
+        "political_risk": 1.9,
+        "natural_disaster_risk": 1.8,
+        "overall_risk_score": 15.3,
+        "overall_risk_rating": "Low",
+        "top_risk_factors": [
+            "Facility location risk level",
+            "ESG scorecard gap review needed"
+        ],
+        "key_mitigations": [
+            "Diversify supply chain nodes",
+            "Implement quarterly financial health audits"
+        ]
+    }
+]
