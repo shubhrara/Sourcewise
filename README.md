@@ -269,21 +269,22 @@ they remain JSON-only by design.
 
 ## Deployment
 
-The app ships as **one** Render web service: FastAPI serves `/api/*` and the built
-React bundle at `/`, so there is no CORS rule and no build-time API URL. A 1 GB disk
-at `/var/data` holds SQLite, so evaluation history and provenance survive restarts
-and redeploys.
+The app ships as **one** Render web service on the **free** plan: FastAPI serves
+`/api/*` and the built React bundle at `/`, so there is no CORS rule and no
+build-time API URL. There is no disk and no database add-on — SQLite is created and
+seeded from the committed CSVs on every boot, so the catalogue is always present
+while evaluation history resets when the free instance sleeps, restarts or redeploys.
 
 | File | Role |
 | --- | --- |
-| `render.yaml` | Blueprint: Starter plan, `singapore`, branch `frontend-redesign`, disk, health check, Groq settings, `GROQ_API_KEY` as a dashboard secret |
+| `render.yaml` | Blueprint: free plan, `singapore`, branch `main`, no disk, health check, Groq settings, `GROQ_API_KEY` as a dashboard secret |
 | `scripts/render_build.sh` | Python deps + `npm install --include=dev && npm run build` |
-| `scripts/render_start.sh` | `backend/init_db.py` (idempotent), then `uvicorn` on `$PORT` |
+| `scripts/render_start.sh` | `backend/init_db.py` (creates + seeds), then `uvicorn` on `$PORT` |
 
-To deploy: push to `frontend-redesign`, then Render → **New** → **Blueprint** → this
-repository → **Apply**, and paste `GROQ_API_KEY` when prompted. Keep the plan on
-Starter (the free plan has no disk). No other setting is manual — provider, model,
-Groq pacing and `SOURCEWISE_DB_PATH=/var/data/sourcewise.db` are all in `render.yaml`.
+To deploy: Render → **New** → **Blueprint** → this repository → **Apply**, and paste
+`GROQ_API_KEY` when prompted. Keep the instance type on **Free** and add no disk or
+add-on. No other setting is manual — provider, model, Groq pacing and the seeded
+catalogue all come from `render.yaml` and the committed CSVs.
 
 Full rationale, verification steps and deployment-specific limitations:
 [`docs/deployment.md`](docs/deployment.md).
@@ -332,7 +333,7 @@ data/            JSON datasets, SQLite catalogue, MCP markdown artefacts
 tests/           pytest suite
 scripts/         seed_mcp_data.py + Render build/start scripts
 docs/            Architecture and deployment notes
-render.yaml      Render blueprint (single service + persistent disk)
+render.yaml      Render blueprint (single free service, no disk)
 ```
 
 ---

@@ -1,13 +1,14 @@
-# SourceWise on Render — one web service, one URL, one persistent disk.
+# SourceWise on Render — one web service, one URL, $0.
 #
 # Why a single service: the FastAPI app serves both the API (`/api/*`) and the
 # built React bundle (`/`), so the browser is always same-origin. That removes a
-# static-site deploy, CORS wiring and a build-time API URL, which is the whole
-# difference between "works" and "works after three settings are corrected".
+# static-site deploy, CORS wiring and a build-time API URL.
 #
-# The disk is what makes evaluation history and provenance survive a restart or
-# a redeploy: the checkout under /opt/render/project/src is rebuilt every time,
-# so SOURCEWISE_DB_PATH points at the mount instead.
+# Free plan: no disk, no database add-on, no paid resource of any kind. Render's
+# free filesystem is writable but ephemeral, so SQLite is created and seeded from
+# the committed CSVs on every boot. Evaluation history and provenance live in
+# that same file and therefore reset whenever the service sleeps, restarts or
+# redeploys — an accepted trade-off for a $0 budget.
 #
 # Deploy: Render Dashboard -> New -> Blueprint -> pick this repo/branch (main) -> Apply.
 # It prompts for GROQ_API_KEY (marked sync:false). Nothing else is manual.
@@ -16,17 +17,13 @@ services:
   - type: web
     name: sourcewise
     runtime: python
-    plan: starter # required for a persistent disk; the free plan has an ephemeral filesystem
+    plan: free # $0 — no payment method, no disk, no add-on
     region: singapore # closest Render region for India-based demos
     branch: main
     buildCommand: bash scripts/render_build.sh
     startCommand: bash scripts/render_start.sh
     healthCheckPath: /api/health
     autoDeploy: true
-    disk:
-      name: sourcewise-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
@@ -54,11 +51,9 @@ services:
       - key: SOURCEWISE_GROQ_RPM
         value: "30"
 
-      # --- Persistence -------------------------------------------------------
-      - key: SOURCEWISE_DB_PATH
-        value: /var/data/sourcewise.db
-
       # --- Intake ------------------------------------------------------------
+      # Uploads are parsed in memory and never written to disk, so the free
+      # instance's ephemeral filesystem is not involved.
       - key: SOURCEWISE_MAX_UPLOAD_BYTES
         value: "10485760"
 
