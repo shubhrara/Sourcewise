@@ -836,20 +836,22 @@ export function SupplierAnalysisPage() {
               </ul>
             </ResultSection>
 
-            <ResultSection
-              title="Weaknesses"
-              icon={RESULT_ICONS.weaknesses}
-              index={4}
-            >
-              <ul className="space-y-2 text-xs">
-                {evaluationResult.scorecard.weaknesses.map((weak, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-muted-foreground">
-                    <span className="text-red-500 font-bold mt-0.5">✗</span>
-                    <span className="text-foreground">{weak}</span>
-                  </li>
-                ))}
-              </ul>
-            </ResultSection>
+            {evaluationResult.scorecard.weaknesses.length > 0 && (
+              <ResultSection
+                title="Weaknesses"
+                icon={RESULT_ICONS.weaknesses}
+                index={4}
+              >
+                <ul className="space-y-2 text-xs">
+                  {evaluationResult.scorecard.weaknesses.map((weak, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-muted-foreground">
+                      <span className="text-red-500 font-bold mt-0.5">✗</span>
+                      <span className="text-foreground">{weak}</span>
+                    </li>
+                  ))}
+                </ul>
+              </ResultSection>
+            )}
 
             <ResultSection
               title="Risk Flags"

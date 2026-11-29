@@ -83,6 +83,29 @@ def read_skill_reference(skill_name: str, reference_filename: str) -> str:
 # Helper — construct typed dataclass instances from raw dicts
 # ---------------------------------------------------------------------------
 
+def _resolve_required_quantity(rfq_data: dict[str, Any]) -> int:
+    """Return the tender quantity from either accepted field name.
+
+    RFQ documents produced by this application (including every dataset it ships
+    and the demo data served by ``/api/demo-datasets/rfqs``) carry ``quantity``;
+    the skill's own field is ``required_quantity``. Reading only the latter meant
+    every real RFQ was scored against the 1,000-unit default, which understated
+    total cost (18,100 instead of 452,500 on a 25,000-unit tender) and flagged
+    compliant MOQs as breaches.
+    """
+    for key in ("required_quantity", "quantity"):
+        raw = rfq_data.get(key)
+        if raw is None or raw == "":
+            continue
+        try:
+            quantity = int(float(raw))
+        except (TypeError, ValueError):
+            continue
+        if quantity > 0:
+            return quantity
+    return 1000
+
+
 def _build_rfq_document(rfq_data: dict[str, Any]) -> RFQDocument:
     """Convert a raw RFQ dictionary into a typed RFQDocument dataclass."""
     custom_reqs = [
@@ -103,7 +126,7 @@ def _build_rfq_document(rfq_data: dict[str, Any]) -> RFQDocument:
         target_lead_time_days=rfq_data.get("target_lead_time_days", 0),
         target_payment_terms_days=rfq_data.get("target_payment_terms_days", 60),
         required_incoterms=rfq_data.get("required_incoterms", "DDP"),
-        required_quantity=rfq_data.get("required_quantity", 1000),
+        required_quantity=_resolve_required_quantity(rfq_data),
         currency=rfq_data.get("currency", "USD"),
         mandatory_fields=rfq_data.get("mandatory_fields", list(RFQDocument.__dataclass_fields__["mandatory_fields"].default_factory())),
         required_certifications=rfq_data.get("required_certifications", []),

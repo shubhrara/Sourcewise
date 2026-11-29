@@ -485,6 +485,7 @@ def parse_records(text: str, kind: str) -> ParseResult:
 
 def parse_csv_records(text: str, kind: str) -> ParseResult:
     """Interpret CSV through the header row rather than label matching."""
+    _validate_csv_shape(text)
     try:
         reader = csv.DictReader(io.StringIO(text))
         if not reader.fieldnames:
@@ -524,13 +525,60 @@ def parse_csv_records(text: str, kind: str) -> ParseResult:
     return ParseResult(kind=kind, records=records, warnings=warnings, fields_seen=fields_seen)
 
 
+# Keys that wrap a record list in this project's exported JSON documents.
+_JSON_WRAPPER_KEYS = ("quotes", "suppliers", "rfqs", "records", "items", "data", "results")
+
+
+def _validate_csv_shape(text: str) -> None:
+    """Reject a CSV whose rows do not line up with its header.
+
+    ``csv.DictReader`` pads and truncates ragged rows silently, so a truncated
+    file (a row missing a column, or an unterminated quoted field) used to be
+    accepted as valid records with no warning at all.
+    """
+    try:
+        rows = list(csv.reader(io.StringIO(text), strict=True))
+    except csv.Error as exc:
+        raise DocumentError(
+            f"The CSV is not well formed: {exc}. Check for unterminated quotes."
+        ) from exc
+    rows = [row for row in rows if any(cell.strip() for cell in row)]
+    if len(rows) < 2:
+        return
+    width = len(rows[0])
+    for index, row in enumerate(rows[1:], start=2):
+        if len(row) != width:
+            raise DocumentError(
+                f"Row {index} has {len(row)} fields but the header has {width}. "
+                "Fix the row so every record lines up with its columns."
+            )
+
+
+def _json_records(payload: Any) -> list[Any]:
+    """Return the record list from a JSON document.
+
+    Accepts a bare list, a single record object, and the wrapper form this
+    project's own exporters produce (``{"quotes": [...]}``). Wrapper documents
+    used to come back as one record, so a 12-quote export extracted a single
+    nested blob.
+    """
+    if isinstance(payload, list):
+        return payload
+    if isinstance(payload, dict):
+        for key in _JSON_WRAPPER_KEYS:
+            value = payload.get(key)
+            if isinstance(value, list) and value:
+                return value
+    return [payload]
+
+
 def document_to_records(filename: str, data: bytes, kind: str) -> tuple[ParseResult, Extraction]:
     """Extract then interpret a document in one step."""
     extraction = extract_text(filename, data)
     if extraction.parser == "json":
         # JSON is already structured; reuse the same field vocabulary.
         payload = json.loads(extraction.text)
-        records = payload if isinstance(payload, list) else [payload]
+        records = _json_records(payload)
         if not records:
             raise DocumentError("The JSON document contained no records.")
         normalised = []

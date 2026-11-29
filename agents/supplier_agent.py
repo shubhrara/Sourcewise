@@ -279,21 +279,42 @@ def run_supplier_comparison(
         A dictionary containing ranked scorecards, rankings list, comparison
         matrix, and tie-breaker details.
     """
-    supplier_inputs = [
-        ScorecardInput(
-            supplier_id=s.get("supplier_id", ""),
-            supplier_name=s.get("supplier_name", ""),
-            scores=s.get("scores", {}),
-            confidence_pct=s.get("confidence_pct", 100.0),
-            raw_metrics=s.get("raw_metrics", {}),
+    # Suppliers that arrive without pre-computed dimension scores (the normal
+    # case: the same records that were just evaluated) are scored from their raw
+    # metrics instead. An empty ``scores`` dict used to reach the scorecard as
+    # zeroes, so every supplier ranked 0.0 / "Do Not Approve" with no error.
+    supplier_inputs = []
+    derived_from_metrics: list[str] = []
+    for s in suppliers:
+        scores = s.get("scores") or {}
+        if not scores:
+            profile = generate_supplier_profile(normalize_supplier_data(s))
+            scores = {
+                "delivery": profile.delivery.score,
+                "quality": profile.quality.score,
+                "capacity": profile.capacity.score,
+                "financial": profile.financial.score,
+                "compliance": profile.compliance.score,
+            }
+            derived_from_metrics.append(s.get("supplier_id", ""))
+        supplier_inputs.append(
+            ScorecardInput(
+                supplier_id=s.get("supplier_id", ""),
+                supplier_name=s.get("supplier_name", ""),
+                scores=scores,
+                confidence_pct=s.get("confidence_pct", 100.0),
+                raw_metrics=s.get("raw_metrics", {}),
+            )
         )
-        for s in suppliers
-    ]
     report = compare_and_rank_suppliers(
         supplier_inputs, category, custom_weights, custom_benchmarks,
         tie_breaker_dimensions,
     )
-    return report.to_dict()
+    payload = report.to_dict()
+    if derived_from_metrics:
+        # Say so explicitly rather than letting a derived score look measured.
+        payload["scores_derived_from_metrics"] = derived_from_metrics
+    return payload
 
 
 # ---------------------------------------------------------------------------
@@ -328,16 +349,22 @@ def run_combined_supplier_evaluation(
     normalized = normalize_supplier_data(supplier_data)
     profile = generate_supplier_profile(normalized)
 
-    # Build scoring input from profile scores if 'scores' not explicitly provided
-    scores_input = supplier_data.get("scores")
-    if not scores_input:
-        scores_input = {
-            "delivery": profile.delivery.score,
-            "quality": profile.quality.score,
-            "capacity": profile.capacity.score,
-            "financial": profile.financial.score,
-            "compliance": profile.compliance.score,
-        }
+    # The scorecard is always built from the profile engine's scores.
+    #
+    # A caller-supplied ``scores`` block used to take precedence, which produced
+    # two different composites for one supplier in a single response: the profile
+    # (rendered as the headline score and the dimension tiles) was computed from
+    # the raw metrics, while the scorecard, its tier and its strengths were
+    # computed from the supplied block. They could disagree by two points and the
+    # tier text quoted a number the UI never displayed. Raw metrics are the only
+    # evidence-backed input, so they now drive both halves of the payload.
+    scores_input = {
+        "delivery": profile.delivery.score,
+        "quality": profile.quality.score,
+        "capacity": profile.capacity.score,
+        "financial": profile.financial.score,
+        "compliance": profile.compliance.score,
+    }
 
     scorecard_input = ScorecardInput(
         supplier_id=supplier_data.get("supplier_id", normalized.supplier_id),

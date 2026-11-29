@@ -254,6 +254,16 @@ async def compare_suppliers(request: SupplierComparisonRequest) -> dict[str, Any
 @app.post("/api/rfq-analysis")
 async def evaluate_rfq(request: RfqAnalysisRequest) -> dict[str, Any]:
     """Compare supplier quotes against an RFQ."""
+    # Total cost and MOQ compliance are meaningless without a quantity, and the
+    # engine's silent 1,000-unit default made real tenders look 25x cheaper.
+    if not (request.rfq_data.get("quantity") or request.rfq_data.get("required_quantity")):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "The RFQ must include a 'quantity' (or 'required_quantity'). "
+                "Total cost and MOQ compliance cannot be calculated without it."
+            ),
+        )
     prompt = (
         "Call the run_rfq_comparison tool for this RFQ and its quotes. "
         "Do not answer from your own reasoning.\n\n"
