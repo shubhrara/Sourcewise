@@ -1,5 +1,10 @@
 # SourceWise — AI Procurement Analyst
 
+**Live demo: <https://sourcewise-zm5l.onrender.com>**
+
+> Running on Render's free tier — the first request after 15 minutes idle takes
+> roughly 30–60 s while the instance wakes.
+
 A multi-agent procurement analysis system built on **Google ADK**, with deterministic
 scoring engines, an **MCP** catalogue server, **Agent Skills**, a FastAPI service and a
 React front end.
@@ -269,11 +274,21 @@ they remain JSON-only by design.
 
 ## Deployment
 
-The app ships as **one** Render web service on the **free** plan: FastAPI serves
-`/api/*` and the built React bundle at `/`, so there is no CORS rule and no
-build-time API URL. There is no disk and no database add-on — SQLite is created and
-seeded from the committed CSVs on every boot, so the catalogue is always present
-while evaluation history resets when the free instance sleeps, restarts or redeploys.
+**Live:** <https://sourcewise-zm5l.onrender.com> — branch `main` of this repository,
+hosted on Render's **free** plan.
+
+- **One service, one origin.** FastAPI serves `/api/*` and the built React bundle at
+  `/` from the same service, so there is no CORS rule and no build-time API URL.
+- **Groq is the configured LLM provider.** `render.yaml` sets
+  `SOURCEWISE_PROVIDER=groq` with `SOURCEWISE_MODEL=openai/gpt-oss-120b`. The key is
+  entered once in the Render dashboard as `GROQ_API_KEY` (`sync: false`); it is never
+  in the repository and never reaches the browser.
+- **Cold starts.** The free instance sleeps after 15 minutes without traffic, so the
+  next request waits roughly 30–60 s while it wakes.
+- **Ephemeral SQLite history.** There is no disk and no database add-on.
+  `data/sourcewise.db` is recreated and seeded from the committed CSVs on every boot,
+  so the 60-supplier catalogue is always available, while evaluation history and
+  uploads reset whenever the instance sleeps, restarts or redeploys.
 
 | File | Role |
 | --- | --- |
