@@ -81,26 +81,64 @@ def read_skill_reference(skill_name: str, reference_filename: str) -> str:
 # Helper — construct typed RiskInput from raw dict
 # ---------------------------------------------------------------------------
 
+def _first_present(data: dict[str, Any], *keys: str) -> Any:
+    """Return the first non-empty value for the given keys, or None.
+
+    This deliberately returns None instead of a default. The risk engine treats
+    None as "not supplied" and either infers the dimension from documented raw
+    signals or rejects the assessment, so no value is ever invented here.
+    """
+    for key in keys:
+        if key in data and data[key] is not None and data[key] != "":
+            return data[key]
+    return None
+
+
 def _build_risk_input(data: dict[str, Any]) -> RiskInput:
-    """Convert a raw supplier risk data dictionary into a typed RiskInput dataclass."""
+    """Convert a raw supplier risk data dictionary into a typed RiskInput dataclass.
+
+    Supplier-provided 0-10 dimension scores take precedence. Raw signals are
+    passed through unchanged (or as None) so the engine can decide whether an
+    inference is honestly possible.
+    """
     return RiskInput(
-        supplier_id=data.get("supplier_id", ""),
-        supplier_name=data.get("supplier_name", ""),
-        country=data.get("country", "Unknown"),
-        credit_rating=data.get("credit_rating", "NR"),
-        years_in_business=data.get("years_in_business", 5),
-        annual_revenue_usd=data.get("annual_revenue_usd", 10_000_000.0),
-        on_time_delivery_pct=data.get("on_time_delivery_pct", 90.0),
-        defect_rate_pct=data.get("defect_rate_pct", 2.0),
-        capacity_utilisation_pct=data.get("capacity_utilisation_pct", 75.0),
-        single_source=data.get("single_source", False),
-        geographic_risk_score=data.get("geographic_risk_score", 3.0),
-        geopolitical_index=data.get("geopolitical_index", 3.0),
-        esg_score=data.get("esg_score", 70.0),
-        regulatory_violations_3y=data.get("regulatory_violations_3y", 0),
-        has_cyber_cert=data.get("has_cyber_cert", False),
-        has_bcp_plan=data.get("has_bcp_plan", False),
-        natural_disaster_exposure_score=data.get("natural_disaster_exposure_score", 3.0),
+        supplier_id=str(data.get("supplier_id") or ""),
+        supplier_name=str(data.get("supplier_name") or ""),
+        country=_first_present(data, "country"),
+        # Supplier-provided dimension scores (0-10).
+        financial_risk=_first_present(data, "financial_risk"),
+        operational_risk=_first_present(data, "operational_risk"),
+        geographic_risk=_first_present(data, "geographic_risk"),
+        political_risk=_first_present(data, "political_risk", "geopolitical_risk"),
+        supply_chain_risk=_first_present(data, "supply_chain_risk", "supplier_dependency_risk"),
+        esg_risk=_first_present(data, "esg_risk"),
+        compliance_risk=_first_present(data, "compliance_risk"),
+        cybersecurity_risk=_first_present(data, "cybersecurity_risk"),
+        business_continuity_risk=_first_present(data, "business_continuity_risk"),
+        natural_disaster_risk=_first_present(data, "natural_disaster_risk"),
+        # Raw signals used only for documented inference.
+        credit_rating=_first_present(data, "credit_rating"),
+        years_in_business=_first_present(data, "years_in_business"),
+        annual_revenue_usd=_first_present(data, "annual_revenue_usd"),
+        on_time_delivery_pct=_first_present(data, "on_time_delivery_pct"),
+        defect_rate_pct=_first_present(data, "defect_rate_pct"),
+        capacity_utilisation_pct=_first_present(
+            data, "capacity_utilisation_pct", "current_utilisation_pct"
+        ),
+        single_source=_first_present(data, "single_source", "single_source_risk"),
+        geographic_risk_score=_first_present(data, "geographic_risk_score"),
+        geopolitical_index=_first_present(data, "geopolitical_index"),
+        esg_score=_first_present(data, "esg_score"),
+        regulatory_violations_3y=_first_present(
+            data, "regulatory_violations_3y", "regulatory_violations_last_3y"
+        ),
+        certifications=_first_present(data, "certifications"),
+        has_cyber_cert=_first_present(data, "has_cyber_cert"),
+        has_bcp_plan=_first_present(data, "has_bcp_plan"),
+        business_continuity_status=_first_present(data, "business_continuity_status"),
+        natural_disaster_exposure_score=_first_present(
+            data, "natural_disaster_exposure_score"
+        ),
         raw_signals=data.get("raw_signals", {}),
     )
 

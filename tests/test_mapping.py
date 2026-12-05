@@ -10,6 +10,7 @@ import pytest
 
 from agents.risk_agent import run_risk_assessment
 from agents.supplier_agent import run_combined_supplier_evaluation
+from skills.risk_assessment_skill.scripts.risk_engine import InsufficientRiskDataError
 from mcp_server import mapping
 from mcp_server.db_service import (
     get_supplier_procurement_inputs,
@@ -81,7 +82,13 @@ def test_mapping_requires_exactly_five_scored_dimensions():
     assert model["catalogue_rating"] == 4.5
 
 
-def test_catalogue_supplier_is_accepted_by_skills():
+def test_catalogue_supplier_is_accepted_by_scoring_and_risk_reports_gaps():
+    """Scoring works from catalogue signals; a 10-dimension risk score does not.
+
+    A product catalogue cannot evidence geopolitical, cyber, continuity or
+    natural-disaster exposure. The old engine substituted defaults and returned
+    a composite anyway; it now names the dimensions it cannot assess.
+    """
     model = get_supplier_procurement_inputs(1)
     assert model is not None
     assert REQUIRED_KEYS <= set(model)
@@ -89,8 +96,15 @@ def test_catalogue_supplier_is_accepted_by_skills():
     evaluation = run_combined_supplier_evaluation(model)
     assert 0 <= evaluation["profile"]["scores"]["composite"] <= 100
 
-    risk = run_risk_assessment(model)
-    assert 0 <= risk["overall_risk_score"] <= 100
+    with pytest.raises(InsufficientRiskDataError) as excinfo:
+        run_risk_assessment(model)
+    assert {
+        "geopolitical_risk",
+        "cybersecurity_risk",
+        "business_continuity_risk",
+        "natural_disaster_exposure",
+    } <= set(excinfo.value.missing_dimensions)
+    assert "No defaults were substituted" in str(excinfo.value)
 
 
 def test_unknown_supplier_returns_none():

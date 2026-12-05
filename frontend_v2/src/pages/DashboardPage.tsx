@@ -1,6 +1,15 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Clock, Database, Loader2, Route } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  Clock,
+  Database,
+  Download,
+  HardDrive,
+  Loader2,
+  Route,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/home/EmptyState";
@@ -8,6 +17,7 @@ import { HeroSection } from "@/components/home/HeroSection";
 import { PromptBox } from "@/components/workflow/PromptBox";
 import { SectionHeader } from "@/components/workflow/SectionHeader";
 import { WorkflowCard } from "@/components/home/WorkflowCard";
+import { Button } from "@/components/ui/button";
 import {
   EXAMPLE_PROMPTS,
   SAMPLE_DATASETS,
@@ -19,6 +29,14 @@ import {
   type ChatResponse,
   type HistoryRun,
 } from "@/services/api";
+import {
+  LOCAL_HISTORY_EVENT,
+  clearLocalHistory,
+  exportLocalHistory,
+  importLocalHistory,
+  loadLocalHistory,
+  type LocalHistoryEntry,
+} from "@/services/localHistory";
 
 export function DashboardPage() {
   const [prompt, setPrompt] = useState("");
@@ -27,6 +45,56 @@ export function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [recommendedWorkflowId, setRecommendedWorkflowId] = useState<string | null>(null);
   const [recentRuns, setRecentRuns] = useState<HistoryRun[]>([]);
+  const [localRuns, setLocalRuns] = useState<LocalHistoryEntry[]>([]);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Browser-local summaries survive a Render restart; server history does not.
+  useEffect(() => {
+    const refresh = () => setLocalRuns(loadLocalHistory());
+    refresh();
+    window.addEventListener(LOCAL_HISTORY_EVENT, refresh);
+    return () => window.removeEventListener(LOCAL_HISTORY_EVENT, refresh);
+  }, []);
+
+  const handleExportLocal = () => {
+    const blob = new Blob([exportLocalHistory()], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `sourcewise-browser-history-${new Date()
+      .toISOString()
+      .slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    toast.success("Exported browser-local history", {
+      description: `${localRuns.length} summar${localRuns.length === 1 ? "y" : "ies"} saved to a JSON file.`,
+    });
+  };
+
+  const handleImportLocal = async (file?: File) => {
+    if (!file) return;
+    try {
+      const result = importLocalHistory(await file.text());
+      setLocalRuns(result.entries);
+      toast.success("Imported browser-local history", {
+        description: `${result.imported} summar${result.imported === 1 ? "y" : "ies"} merged into this browser.`,
+      });
+    } catch (err) {
+      toast.error("Import failed", {
+        description: err instanceof Error ? err.message : String(err),
+      });
+    } finally {
+      if (importInputRef.current) importInputRef.current.value = "";
+    }
+  };
+
+  const handleClearLocal = () => {
+    clearLocalHistory();
+    setLocalRuns([]);
+    toast.message("Browser-local history cleared", {
+      description: "Only summaries stored in this browser were removed.",
+    });
+  };
 
   // Load persisted runs on mount and refresh after each new analysis.
   useEffect(() => {
@@ -257,7 +325,7 @@ export function DashboardPage() {
       <section>
         <SectionHeader
           title="Recent Analyses"
-          description="Runs persisted by the backend, newest first."
+          description="Stored by the backend instance, newest first. On Render Free this list resets when the instance restarts."
         />
         {recentRuns.length === 0 ? (
           <EmptyState
@@ -294,6 +362,87 @@ export function DashboardPage() {
         )}
       </section>
 
+      <section>
+        <SectionHeader
+          title="Saved in this browser"
+          description="Browser-local evaluation summaries. They survive a refresh and a Render restart, and stay on this device only — they are not synced across devices or stored on the server."
+        />
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleExportLocal}
+            disabled={localRuns.length === 0}
+          >
+            <Download className="mr-1.5 h-3.5 w-3.5" />
+            Export JSON
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => importInputRef.current?.click()}
+          >
+            <Upload className="mr-1.5 h-3.5 w-3.5" />
+            Import JSON
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleClearLocal}
+            disabled={localRuns.length === 0}
+          >
+            <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+            Clear
+          </Button>
+          <input
+            ref={importInputRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(event) => handleImportLocal(event.target.files?.[0])}
+          />
+        </div>
+        {localRuns.length === 0 ? (
+          <EmptyState
+            icon={HardDrive}
+            title="Nothing saved in this browser"
+            message="Completed evaluations will be summarised here, ready for export and import."
+          />
+        ) : (
+          <div className="space-y-2">
+            {localRuns.slice(0, 12).map((entry) => (
+              <div
+                key={entry.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm shadow-sm"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                      {entry.workflow}
+                    </span>
+                    <span className="font-medium text-foreground">{entry.title}</span>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">{entry.detail}</p>
+                </div>
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  {entry.execution_path && (
+                    <span className="font-mono">{entry.execution_path}</span>
+                  )}
+                  <span>{new Date(entry.saved_at).toLocaleString()}</span>
+                </div>
+              </div>
+            ))}
+            <p className="text-center text-xs text-muted-foreground">
+              Showing {Math.min(localRuns.length, 12)} of {localRuns.length} · storage:
+              browser-local only
+            </p>
+          </div>
+        )}
+      </section>
+
       <motion.div
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
@@ -302,7 +451,8 @@ export function DashboardPage() {
       >
         <Database className="h-3.5 w-3.5" />
         <span>
-          Demo datasets and persisted run history — served by the SourceWise API
+          Demo datasets and server history come from the SourceWise API; browser-local
+          history stays on this device.
         </span>
       </motion.div>
     </div>

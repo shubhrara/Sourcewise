@@ -26,6 +26,7 @@ import { StepCard } from "@/components/workflow/StepCard";
 import { UploadCard } from "@/components/workflow/UploadCard";
 import { WorkflowHeader } from "@/components/workflow/WorkflowHeader";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import {
 
@@ -498,6 +499,28 @@ export function NegotiationStrategyPage() {
                   <span className="text-xl font-bold text-foreground mt-1 block">${evaluationResult.objectives.walk_away_price}</span>
                 </div>
               </div>
+              {evaluationResult.objectives.recommendation && (
+                <div
+                  className={cn(
+                    "mt-3 rounded-xl border p-3 text-xs leading-relaxed",
+                    evaluationResult.objectives.quote_vs_walk_away === "above_walk_away"
+                      ? "border-red-500/30 bg-red-500/5 text-red-600 dark:text-red-400"
+                      : "border-border bg-muted/20 text-muted-foreground",
+                  )}
+                >
+                  <span className="mb-1 block font-semibold">
+                    {evaluationResult.objectives.quote_vs_walk_away === "above_walk_away"
+                      ? "Quote exceeds the buyer's walk-away price"
+                      : "Quote is within the walk-away price"}
+                  </span>
+                  <p>{evaluationResult.objectives.recommendation}</p>
+                  {evaluationResult.objectives.walk_away_basis && (
+                    <p className="mt-1 opacity-80">
+                      Walk-away basis: {evaluationResult.objectives.walk_away_basis}.
+                    </p>
+                  )}
+                </div>
+              )}
             </ResultSection>
 
             <ResultSection title="BATNA" icon={Scale} index={3}>

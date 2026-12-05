@@ -43,6 +43,11 @@ from pydantic import BaseModel, Field, field_validator
 
 from backend import demo_datasets, documents, repository
 from backend.config import API_KEY_EXEMPT_PATHS, ensure_provider_env, settings
+from backend.mcp_catalogue import (
+    CATALOGUE_TOOLS,
+    CatalogueLookupError,
+    lookup_from_catalogue,
+)
 from backend.llm_runner import run_conversation, run_workflow
 
 ensure_provider_env()
@@ -58,6 +63,10 @@ from agents.risk_agent import run_risk_comparison
 from agents.supplier_agent import (
     run_combined_supplier_evaluation,
     run_supplier_comparison,
+)
+from skills.risk_assessment_skill.scripts.risk_engine import (
+    InsufficientRiskDataError,
+    InvalidRiskInputError,
 )
 
 app = FastAPI(
@@ -282,9 +291,42 @@ async def evaluate_rfq(request: RfqAnalysisRequest) -> dict[str, Any]:
     )
 
 
+def _risk_validation_error(exc: Exception) -> HTTPException:
+    """Turn a risk-engine validation failure into an actionable 422.
+
+    This runs before the orchestrator so an incomplete payload never spends a
+    model call, and so the caller sees exactly which dimensions cannot be
+    assessed instead of receiving a fabricated low-risk composite.
+    """
+    if isinstance(exc, InsufficientRiskDataError):
+        return HTTPException(
+            status_code=422,
+            detail={
+                "code": "insufficient_risk_data",
+                "message": str(exc),
+                "supplier_id": exc.supplier_id,
+                "supplier_name": exc.supplier_name,
+                "missing_dimensions": exc.missing_dimensions,
+                "missing_inputs": exc.missing_inputs,
+            },
+        )
+    return HTTPException(
+        status_code=422,
+        detail={"code": "invalid_risk_input", "message": str(exc)},
+    )
+
+
 @app.post("/api/risk-assessment")
 async def evaluate_risk(request: RiskAssessmentRequest) -> dict[str, Any]:
     """Assess and rank supplier risk."""
+    # Validate the deterministic input first: a payload without the ten
+    # dimensions (or the raw signals needed to infer them) must fail clearly,
+    # not be turned into a plausible-looking score by the model or by defaults.
+    try:
+        validated = run_risk_comparison(suppliers=request.suppliers)
+    except (InsufficientRiskDataError, InvalidRiskInputError) as exc:
+        raise _risk_validation_error(exc) from exc
+
     prompt = (
         "Call the run_risk_comparison tool for these suppliers. "
         "Call it even when only one supplier is given. Do not call "
@@ -296,7 +338,7 @@ async def evaluate_risk(request: RiskAssessmentRequest) -> dict[str, Any]:
         "risk-assessment",
         prompt=prompt,
         tool_names=("run_risk_comparison",),
-        fallback=lambda: run_risk_comparison(suppliers=request.suppliers),
+        fallback=lambda: validated,
         request_payload=request.model_dump(),
     )
 
@@ -304,6 +346,17 @@ async def evaluate_risk(request: RiskAssessmentRequest) -> dict[str, Any]:
 @app.post("/api/negotiation-strategy")
 async def evaluate_negotiation(request: NegotiationStrategyRequest) -> dict[str, Any]:
     """Build a negotiation strategy for one supplier."""
+    # Validate before spending a model call: a zero volume or price cannot
+    # produce a price band, and the reservation-price arithmetic would divide
+    # by zero. The deterministic result is reused as the fallback.
+    try:
+        validated = run_negotiation_strategy(negotiation_data=request.negotiation_data)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_negotiation_input", "message": str(exc)},
+        ) from exc
+
     prompt = (
         "Call the run_negotiation_strategy tool for this supplier. "
         "Do not call run_negotiation_comparison. "
@@ -315,9 +368,7 @@ async def evaluate_negotiation(request: NegotiationStrategyRequest) -> dict[str,
         "negotiation-strategy",
         prompt=prompt,
         tool_names=("run_negotiation_strategy",),
-        fallback=lambda: run_negotiation_strategy(
-            negotiation_data=request.negotiation_data
-        ),
+        fallback=lambda: validated,
         request_payload=request.model_dump(),
     )
 
@@ -418,18 +469,6 @@ async def extract_document(
 # Catalogue lookup — proves MCP execution through an agent
 # ---------------------------------------------------------------------------
 
-# The read-only catalogue tools exposed to Supplier_Agent over MCP. Accepting the
-# whole set as a capture target is what lets this endpoint report the *specific*
-# tool the agent chose, plus its arguments and payload.
-CATALOGUE_TOOLS: tuple[str, ...] = (
-    "get_supplier",
-    "search_suppliers",
-    "search_suppliers_for_procurement",
-    "get_supplier_products",
-    "get_supplier_certifications",
-    "get_supplier_procurement_inputs",
-)
-
 
 def _catalogue_records(result: Any) -> list[Any]:
     """Extract the supplier records from an MCP tool payload.
@@ -482,22 +521,61 @@ async def catalogue_lookup(request: CatalogueLookupRequest) -> dict[str, Any]:
         workflow="catalogue-lookup",
     )
     meta_dict = meta.as_dict()
+    mcp_calls = [
+        call for call in meta.tool_calls if call["tool"] in CATALOGUE_TOOLS
+    ]
 
-    if meta.execution_path != "adk":
-        meta_dict["run_id"] = repository.save_run(
-            workflow="catalogue-lookup",
-            meta=meta_dict,
-            request_payload=request.model_dump(),
-            result={},
-            status="failed",
+    if meta.execution_path == "adk" and mcp_calls:
+        catalogue_execution = "adk"
+        meta_dict["catalogue_execution"] = catalogue_execution
+    else:
+        # The orchestrator listed or reasoned about the tools but did not call
+        # one. Execute the real MCP tool deterministically instead of failing
+        # the request or fabricating an answer.
+        adk_error = meta.llm_error or (
+            "The orchestrator returned no catalogue tool result."
         )
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                "The orchestrator did not read the supplier catalogue. "
-                f"{meta.llm_error or ''}"
-            ).strip(),
-        )
+        try:
+            fallback = await lookup_from_catalogue(request.question)
+        except CatalogueLookupError as exc:
+            meta_dict["catalogue_execution"] = "failed"
+            meta_dict["adk_error"] = adk_error
+            meta_dict["deterministic_error"] = str(exc)
+            meta_dict["run_id"] = repository.save_run(
+                workflow="catalogue-lookup",
+                meta=meta_dict,
+                request_payload=request.model_dump(),
+                result={},
+                status="failed",
+            )
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "code": "catalogue_lookup_failed",
+                    "message": (
+                        "The supplier catalogue could not be read by the "
+                        "orchestrator or by the deterministic MCP fallback. "
+                        "No catalogue values were returned."
+                    ),
+                    "adk_error": adk_error,
+                    "deterministic_error": str(exc),
+                    "run_id": meta_dict["run_id"],
+                },
+            ) from exc
+
+        result = fallback.result
+        catalogue_execution = "deterministic_mcp"
+        meta_dict["execution_path"] = "deterministic"
+        meta_dict["catalogue_execution"] = catalogue_execution
+        meta_dict["adk_error"] = adk_error
+        meta_dict["mcp_fallback"] = fallback.provenance()
+        mcp_calls = [
+            {
+                "agent": "deterministic_mcp",
+                "tool": fallback.tool,
+                "args": fallback.arguments,
+            }
+        ]
 
     meta_dict["run_id"] = repository.save_run(
         workflow="catalogue-lookup",
@@ -505,13 +583,11 @@ async def catalogue_lookup(request: CatalogueLookupRequest) -> dict[str, Any]:
         request_payload=request.model_dump(),
         result=result,
     )
-    mcp_calls = [
-        call for call in meta.tool_calls if call["tool"] in CATALOGUE_TOOLS
-    ]
     match_count = len(_catalogue_records(result))
     payload: dict[str, Any] = {
         "question": request.question,
         "catalogue_data": result,
+        "catalogue_execution": catalogue_execution,
         "mcp_calls": mcp_calls,
         "match_count": match_count,
         "no_matches": match_count == 0,
@@ -521,6 +597,12 @@ async def catalogue_lookup(request: CatalogueLookupRequest) -> dict[str, Any]:
         payload["notice"] = (
             "No catalogue record matched this question. The values above are the "
             "tool's own empty result, not an inference."
+        )
+    if catalogue_execution == "deterministic_mcp":
+        payload["notice"] = (
+            (payload.get("notice", "") + " " if payload.get("notice") else "")
+            + "The ADK orchestrator did not invoke a catalogue tool, so the "
+            "deterministic MCP fallback executed the tool shown in mcp_calls."
         )
     return payload
 

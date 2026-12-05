@@ -57,7 +57,19 @@ class ConsolidatedSupplierSummary:
     rfq_unit_price: float = 0.0             # From rfq_analysis_skill
     rfq_total_cost: float = 0.0
     rfq_lead_time_days: int = 0
-    rfq_compliance_tier: str = "Qualified"
+    # Deliberately not "Qualified": an omitted tier is unknown evidence, and
+    # the report must not claim compliance nobody supplied.
+    rfq_compliance_tier: str = "Not Evaluated"
+    # Evidence behind the tier, copied from the RFQ evaluation when available.
+    rfq_price_variance_pct: float | None = None
+    rfq_lead_time_variance_days: int | None = None
+    rfq_flags: dict[str, bool] = field(default_factory=dict)
+    rfq_target_unit_price: float | None = None
+    rfq_target_lead_time_days: int | None = None
+    rfq_compliance_basis: str = "caller_supplied"
+    rfq_breaches: list[str] = field(default_factory=list)
+    scorecard_rank: int = 0
+    synthesis_score: float = 0.0
     overall_risk_score: float = 30.0        # From risk_assessment_skill
     overall_risk_rating: str = "Medium"
     max_risk_severity: str = "Medium"
@@ -86,6 +98,8 @@ class FinalProcurementRecommendation:
     executive_summary_text: str
     approval_level_required: str
     action_items: list[str]
+    scorecard_leader_name: str = ""
+    compliance_disclosures: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -122,6 +136,8 @@ class ComprehensiveProcurementReport:
                 "executive_summary_text": self.recommendation.executive_summary_text,
                 "approval_level_required": self.recommendation.approval_level_required,
                 "action_items": self.recommendation.action_items,
+                "scorecard_leader_name": self.recommendation.scorecard_leader_name,
+                "compliance_disclosures": self.recommendation.compliance_disclosures,
             },
             "suppliers": [
                 {
@@ -132,7 +148,12 @@ class ComprehensiveProcurementReport:
                     "scorecard_label": s.scorecard_label,
                     "rfq_unit_price": s.rfq_unit_price,
                     "rfq_total_cost": s.rfq_total_cost,
+                    "rfq_lead_time_days": s.rfq_lead_time_days,
                     "rfq_compliance_tier": s.rfq_compliance_tier,
+                    "rfq_compliance_basis": s.rfq_compliance_basis,
+                    "rfq_breaches": s.rfq_breaches,
+                    "scorecard_rank": s.scorecard_rank,
+                    "synthesis_score": s.synthesis_score,
                     "overall_risk_score": s.overall_risk_score,
                     "overall_risk_rating": s.overall_risk_rating,
                     "negotiation_target_price": s.negotiation_target_price,
@@ -157,7 +178,14 @@ def evaluate_supplier_decision(s: ConsolidatedSupplierSummary) -> tuple[str, str
     """
     Determine procurement decision and approval routing for an individual supplier.
     """
-    if s.rfq_compliance_tier == "Rejected" or s.overall_risk_rating == "Critical" or s.scorecard_score < 40.0:
+    # A non-compliant or rejected RFQ response is not awardable, conditionally
+    # or otherwise. Treating only "Rejected" as disqualifying let a quote with
+    # missing mandatory certifications be tagged "Conditional Award".
+    if (
+        s.rfq_compliance_tier in ("Rejected", "Non-Compliant")
+        or s.overall_risk_rating == "Critical"
+        or s.scorecard_score < 40.0
+    ):
         decision = "Disqualified"
     elif s.scorecard_score >= 80.0 and s.overall_risk_score < 40.0 and s.rfq_compliance_tier == "Qualified":
         decision = "Award Winner"
@@ -177,12 +205,89 @@ def evaluate_supplier_decision(s: ConsolidatedSupplierSummary) -> tuple[str, str
     return decision, approval
 
 
+# The RFQ evaluation's own breach flags. Price and delivery targets are
+# evaluation preferences in the RFQ contract (the mandatory requirements are
+# separate fields and certifications), so a breach does not disqualify a
+# supplier, but it must be disclosed and it makes any award conditional.
+def _rfq_breaches(s: ConsolidatedSupplierSummary) -> list[str]:
+    """Return the human-readable RFQ variances that were actually evidenced."""
+    flags = s.rfq_flags or {}
+    breaches: list[str] = []
+
+    price_over = flags.get("price_exceeds_target") or (
+        s.rfq_price_variance_pct is not None and s.rfq_price_variance_pct > 0
+    )
+    if price_over:
+        if s.rfq_price_variance_pct is not None:
+            target = (
+                f" against the ${s.rfq_target_unit_price:.2f} target"
+                if s.rfq_target_unit_price is not None
+                else " against the RFQ price target"
+            )
+            breaches.append(
+                f"unit price ${s.rfq_unit_price:.2f} is "
+                f"{s.rfq_price_variance_pct:+.2f}%{target}"
+            )
+        else:
+            breaches.append(f"unit price ${s.rfq_unit_price:.2f} exceeds the RFQ target")
+
+    lead_over = flags.get("lead_time_exceeds_target") or (
+        s.rfq_lead_time_variance_days is not None and s.rfq_lead_time_variance_days > 0
+    )
+    if lead_over:
+        if s.rfq_lead_time_variance_days is not None:
+            target = (
+                f" against the {s.rfq_target_lead_time_days}-day target"
+                if s.rfq_target_lead_time_days is not None
+                else " against the RFQ lead-time target"
+            )
+            breaches.append(
+                f"quoted lead time {s.rfq_lead_time_days} days is "
+                f"+{s.rfq_lead_time_variance_days} days{target}"
+            )
+        else:
+            breaches.append(
+                f"quoted lead time {s.rfq_lead_time_days} days exceeds the RFQ target"
+            )
+
+    if flags.get("moq_exceeds_requirement"):
+        breaches.append("quoted MOQ exceeds the required batch size")
+    if flags.get("missing_certifications"):
+        breaches.append("required certifications are missing")
+    if flags.get("missing_mandatory_fields"):
+        breaches.append("mandatory quote fields are missing")
+    return breaches
+
+
+def _tier_component(tier: str) -> float:
+    """The existing RFQ component of the synthesis formula (unchanged)."""
+    return 100.0 if tier == "Qualified" else (
+        70.0 if tier in ("Conditionally Qualified", "Conditional") else 40.0
+    )
+
+
+def _composite_score(sup: ConsolidatedSupplierSummary) -> float:
+    """35% scorecard + 35% RFQ compliance + 30% (100 - risk). Unchanged."""
+    if sup.procurement_decision == "Disqualified":
+        return -100.0
+    return (
+        (sup.scorecard_score * 0.35)
+        + (_tier_component(sup.rfq_compliance_tier) * 0.35)
+        + ((100.0 - sup.overall_risk_score) * 0.30)
+    )
+
+
 def synthesize_recommendation(
     metadata: ReportMetadata,
     suppliers: list[ConsolidatedSupplierSummary],
 ) -> FinalProcurementRecommendation:
     """
     Synthesize consolidated supplier data into an executive award recommendation.
+
+    The synthesis weights are unchanged. What changed is the evidence behind
+    them: the RFQ component uses the tier produced by the RFQ evaluation (or
+    the caller's tier when no evaluation is attached), every breach is
+    disclosed, and scorecard ranks are computed rather than asserted.
     """
     if not suppliers:
         return FinalProcurementRecommendation(
@@ -198,20 +303,25 @@ def synthesize_recommendation(
             action_items=["Issue new RFQ to expanded supplier database."],
         )
 
-    # Sort suppliers by overall composite synthesis score
+    # Record every supplier's evidence-backed status and ranks before sorting.
+    for sup in suppliers:
+        sup.rfq_breaches = _rfq_breaches(sup)
+        # 1 + the number of suppliers with a strictly higher scorecard score,
+        # so a genuine leader can be distinguished from a lower-ranked winner.
+        sup.scorecard_rank = 1 + sum(
+            1 for other in suppliers if other.scorecard_score > sup.scorecard_score
+        )
+        sup.synthesis_score = round(_composite_score(sup), 3)
+
     # Synthesis score = 35% Scorecard + 35% RFQ Score (converted) + 30% (100 - Risk)
-    def synthesis_score(sup: ConsolidatedSupplierSummary) -> float:
-        if sup.procurement_decision == "Disqualified":
-            return -100.0
-        risk_comp = 100.0 - sup.overall_risk_score
-        rfq_comp = 100.0 if sup.rfq_compliance_tier == "Qualified" else (70.0 if sup.rfq_compliance_tier == "Conditionally Qualified" else 40.0)
-        return (sup.scorecard_score * 0.35) + (rfq_comp * 0.35) + (risk_comp * 0.30)
+    suppliers.sort(key=lambda sup: sup.synthesis_score, reverse=True)
 
-    suppliers.sort(key=synthesis_score, reverse=True)
-
-    # Update decision tags
+    # Update decision tags. A caller-supplied disqualification is preserved;
+    # otherwise the decision is recomputed from the RFQ tier and risk.
     for rank, sup in enumerate(suppliers):
         decision, approval = evaluate_supplier_decision(sup)
+        if sup.procurement_decision == "Disqualified":
+            decision = "Disqualified"
         if rank == 0 and decision != "Disqualified":
             sup.procurement_decision = "Award Winner"
         elif rank == 1 and decision != "Disqualified":
@@ -222,6 +332,10 @@ def synthesize_recommendation(
 
     winner = suppliers[0]
     has_backup = len(suppliers) > 1 and suppliers[1].procurement_decision != "Disqualified"
+    scorecard_leader = max(suppliers, key=lambda sup: sup.scorecard_score)
+    winner_is_scorecard_leader = winner.scorecard_rank == 1
+    winner_has_breaches = bool(winner.rfq_breaches)
+    winner_is_qualified = winner.rfq_compliance_tier == "Qualified"
 
     if winner.procurement_decision == "Disqualified":
         award_type = "Re-Bid Required"
@@ -237,20 +351,74 @@ def synthesize_recommendation(
         alloc_primary = 80.0
         alloc_secondary = 20.0
         summary_text = f"Recommend split award to {winner.supplier_name} (80% primary volume) and {suppliers[1].supplier_name} (20% secondary backup volume) to mitigate supply risk."
-    elif winner.procurement_decision == "Conditional Award":
+    elif winner_has_breaches or not winner_is_qualified:
         award_type = "Conditional Award"
         winner_name = winner.supplier_name
         winner_id = winner.supplier_id
         alloc_primary = 100.0
         alloc_secondary = 0.0
-        summary_text = f"Recommend conditional award to {winner.supplier_name} pending execution of a formal Corrective Action Plan (CAP) and pricing finalization."
+        summary_text = (
+            f"Recommend conditional award to {winner.supplier_name}. "
+            "The award is conditional on closing the disclosed RFQ variances "
+            "and finalising pricing."
+        )
     else:
         award_type = "Sole Supplier Award"
         winner_name = winner.supplier_name
         winner_id = winner.supplier_id
         alloc_primary = 100.0
         alloc_secondary = 0.0
-        summary_text = f"Recommend sole supplier award to {winner.supplier_name} based on top scorecard rating ({winner.scorecard_score:.1f}/100), full RFQ compliance, and manageable risk profile."
+        summary_text = f"Recommend sole supplier award to {winner.supplier_name}."
+
+    # State the ranking evidence instead of asserting a superlative. The claim
+    # "top scorecard rating" is only true for rank 1.
+    ranking_text = (
+        f"Composite award score {winner.synthesis_score:.2f}/100 ranks it 1 of "
+        f"{len(suppliers)} (35% scorecard, 35% RFQ compliance, 30% risk). "
+    )
+    if winner_is_scorecard_leader:
+        ranking_text += (
+            f"It is also the scorecard leader at {winner.scorecard_score:.1f}/100."
+        )
+    else:
+        reasons: list[str] = []
+        if winner.overall_risk_score < scorecard_leader.overall_risk_score:
+            reasons.append(
+                f"its lower assessed risk ({winner.overall_risk_score:.1f} vs "
+                f"{scorecard_leader.overall_risk_score:.1f})"
+            )
+        if _tier_component(winner.rfq_compliance_tier) > _tier_component(
+            scorecard_leader.rfq_compliance_tier
+        ):
+            reasons.append(
+                "its stronger RFQ compliance status "
+                f"({winner.rfq_compliance_tier} vs {scorecard_leader.rfq_compliance_tier})"
+            )
+        if not reasons:
+            reasons.append("the combined scorecard, compliance and risk weighting")
+        ranking_text += (
+            f"It is scorecard rank {winner.scorecard_rank} of {len(suppliers)} at "
+            f"{winner.scorecard_score:.1f}/100; {scorecard_leader.supplier_name} "
+            f"has the higher scorecard ({scorecard_leader.scorecard_score:.1f}). "
+            f"The composite ranks {winner.supplier_name} first because of "
+            f"{'; '.join(reasons)}."
+        )
+
+    if winner_has_breaches:
+        ranking_text += (
+            " Disclosed RFQ variances: "
+            + "; ".join(winner.rfq_breaches)
+            + ". Price and delivery targets are evaluation preferences in this "
+            "RFQ, not mandatory constraints, so the award remains conditional "
+            "rather than compliant."
+        )
+    elif not winner_is_qualified:
+        ranking_text += (
+            f" RFQ compliance is '{winner.rfq_compliance_tier}' "
+            f"({winner.rfq_compliance_basis}); no full-compliance claim is made."
+        )
+
+    summary_text = f"{summary_text} {ranking_text}"
 
     contract_val = winner.rfq_total_cost
     savings = max(0.0, (winner.rfq_unit_price - winner.negotiation_target_price) * 1000.0)  # Estimated savings baseline
@@ -262,6 +430,11 @@ def synthesize_recommendation(
     ]
     if has_backup and award_type == "Primary & Secondary Split Award":
         action_items.append(f"Execute secondary backup allocation agreement (20% volume) with {suppliers[1].supplier_name}.")
+    if winner_has_breaches:
+        action_items.append(
+            "Obtain written commercial approval for the disclosed RFQ variances "
+            "or renegotiate them to target before signature."
+        )
 
     return FinalProcurementRecommendation(
         recommended_winner_name=winner_name,
@@ -274,6 +447,8 @@ def synthesize_recommendation(
         executive_summary_text=summary_text,
         approval_level_required=winner.approval_route,
         action_items=action_items,
+        scorecard_leader_name=scorecard_leader.supplier_name,
+        compliance_disclosures=list(winner.rfq_breaches),
     )
 
 
@@ -348,10 +523,24 @@ def generate_markdown_report(
         lines.append("")
         lines.append(f"* **Country of Incorporation**: {s.country} ({s.years_in_business} years in business)")
         lines.append(f"* **Credit Rating & Financial Size**: Credit {s.credit_rating} | Revenue ${s.annual_revenue_usd / 1_000_000:.1f}M USD")
-        lines.append(f"* **Scorecard Performance**: {s.scorecard_score:.1f} / 100 ({s.scorecard_label})")
-        lines.append(f"* **RFQ Commercial Offer**: ${s.rfq_unit_price:.2f}/unit (Lead Time: {s.rfq_lead_time_days} days) — Status: `{s.rfq_compliance_tier}`")
+        lines.append(
+            f"* **Scorecard Performance**: {s.scorecard_score:.1f} / 100 "
+            f"({s.scorecard_label}) — Rank {s.scorecard_rank} of {len(suppliers)}"
+        )
+        lines.append(
+            f"* **RFQ Commercial Offer**: ${s.rfq_unit_price:.2f}/unit "
+            f"(Lead Time: {s.rfq_lead_time_days} days) — Status: "
+            f"`{s.rfq_compliance_tier}` (basis: {s.rfq_compliance_basis})"
+        )
+        if s.rfq_breaches:
+            lines.append(
+                "* **Disclosed RFQ Variances**: " + "; ".join(s.rfq_breaches)
+            )
+        else:
+            lines.append("* **Disclosed RFQ Variances**: None recorded.")
         lines.append(f"* **Risk Assessment**: Overall Score {s.overall_risk_score:.0f}/100 (`{s.overall_risk_rating}`) | Max Severity: `{s.max_risk_severity}`")
         lines.append(f"* **Negotiation Target**: Target ${s.negotiation_target_price:.2f} | Walk-Away ${s.negotiation_walk_away:.2f} | Position: `{s.net_leverage}` ({s.kraljic_quadrant})")
+        lines.append(f"* **Composite Award Score**: {s.synthesis_score:.2f} / 100")
         lines.append("")
         lines.append("**Strengths:**")
         if s.strengths:

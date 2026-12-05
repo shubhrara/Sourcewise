@@ -29,7 +29,11 @@ SAMPLE_SUPPLIER = {
     "export_control_compliant": True,
     "single_source_risk": False,
     "geographic_risk_score": 3.5,
+    "geopolitical_index": 1.2,
     "esg_score": 88.0,
+    "has_cyber_cert": True,
+    "has_bcp_plan": True,
+    "natural_disaster_exposure_score": 2.0,
     "scores": {
         "quality": 95.0,
         "delivery": 92.0,

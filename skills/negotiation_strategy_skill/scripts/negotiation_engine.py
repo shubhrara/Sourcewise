@@ -72,10 +72,13 @@ class NegotiationObjectives:
     """
     target_unit_price: float                   # Primary realistic target price
     stretch_target_price: float                 # Aggressive stretch target price
-    walk_away_price: float                     # Ceiling price / BATNA threshold
+    walk_away_price: float                     # Buyer reservation price (max acceptable)
     total_target_savings_usd: float
     target_payment_terms_days: int
     non_price_objectives: list[str]
+    walk_away_basis: str = ""
+    quote_vs_walk_away: Literal["above_walk_away", "at_or_below_walk_away"] = "at_or_below_walk_away"
+    recommendation: str = ""
 
 
 @dataclass
@@ -127,6 +130,9 @@ class NegotiationStrategyPlan:
                 "target_unit_price": self.objectives.target_unit_price,
                 "stretch_target_price": self.objectives.stretch_target_price,
                 "walk_away_price": self.objectives.walk_away_price,
+                "walk_away_basis": self.objectives.walk_away_basis,
+                "quote_vs_walk_away": self.objectives.quote_vs_walk_away,
+                "recommendation": self.objectives.recommendation,
                 "total_target_savings_usd": self.objectives.total_target_savings_usd,
                 "target_payment_terms_days": self.objectives.target_payment_terms_days,
                 "non_price_objectives": self.objectives.non_price_objectives,
@@ -263,35 +269,142 @@ def evaluate_batna(inp: NegotiationInput) -> BATNAAssessment:
 # Section 4 — Target Pricing & Objectives Engine
 # ---------------------------------------------------------------------------
 
+def validate_negotiation_input(inp: NegotiationInput) -> None:
+    """Reject inputs that cannot produce a meaningful price band.
+
+    The target/savings arithmetic divides by annual volume, and a reservation
+    price is meaningless without a positive quote. Failing loudly is better than
+    a ZeroDivisionError or an invented benchmark.
+    """
+    if inp.quoted_unit_price <= 0:
+        raise ValueError(
+            "quoted_unit_price must be greater than 0; received "
+            f"{inp.quoted_unit_price}."
+        )
+    if inp.benchmark_unit_price < 0:
+        raise ValueError(
+            "benchmark_unit_price cannot be negative; received "
+            f"{inp.benchmark_unit_price}."
+        )
+    if inp.annual_volume < 0:
+        raise ValueError(
+            f"annual_volume cannot be negative; received {inp.annual_volume}."
+        )
+    if inp.total_contract_value < 0:
+        raise ValueError(
+            "total_contract_value cannot be negative; received "
+            f"{inp.total_contract_value}."
+        )
+    if inp.alternative_unit_price < 0:
+        raise ValueError(
+            "alternative_unit_price cannot be negative; received "
+            f"{inp.alternative_unit_price}."
+        )
+
+
 def compute_target_pricing_and_objectives(
     inp: NegotiationInput,
     leverage: LeverageAnalysis,
     batna: BATNAAssessment,
 ) -> NegotiationObjectives:
     """
-    Compute realistic target price, stretch target, walk-away ceiling, and non-price objectives.
+    Compute realistic target price, stretch target and the buyer's reservation price.
+
+    Business meaning of each figure:
+
+    * ``walk_away_price`` is the buyer's reservation price: the highest unit
+      price at which accepting this deal is still better than the best
+      alternative. It is derived from an executable alternative (BATNA) when
+      one exists, otherwise from the market benchmark, otherwise from the
+      current quote. Leverage does not set the reservation price; it determines
+      how aggressively the target and stretch positions push toward it.
+    * The quote can legitimately be above the reservation price. In that case
+      the plan says to reject it at the current price, not to move the ceiling
+      up to meet the quote. It can also be below the reservation price while
+      still above target, in which case it is acceptable but improvable.
+    * Ordering is enforced as ``stretch <= target <= walk_away``. If a
+      reservation price is below the calculated target, the target is capped at
+      the reservation price rather than recommending a target the buyer has
+      already decided not to pay.
     """
     quoted = inp.quoted_unit_price
-    benchmark = inp.benchmark_unit_price if inp.benchmark_unit_price > 0 else quoted * 0.92
+    benchmark = inp.benchmark_unit_price if inp.benchmark_unit_price > 0 else None
+    alternative = (
+        inp.alternative_unit_price
+        if inp.has_alternative_supplier and inp.alternative_unit_price > 0
+        else None
+    )
 
+    # 1. Negotiation target and stretch, driven by leverage and the benchmark.
     if leverage.net_leverage == "buyer_dominant":
-        target = min(benchmark, quoted * 0.90)
-        stretch = min(benchmark * 0.95, quoted * 0.85)
-        walk_away = batna.batna_value_usd / inp.annual_volume if (batna.batna_value_usd > 0 and batna.batna_strength in ("Strong", "Moderate")) else quoted * 0.97
+        target = min(benchmark, quoted * 0.90) if benchmark is not None else quoted * 0.90
+        stretch = min(benchmark * 0.95, quoted * 0.85) if benchmark is not None else quoted * 0.85
     elif leverage.net_leverage == "balanced":
-        target = min(benchmark, quoted * 0.94)
-        stretch = min(benchmark * 0.90, quoted * 0.88)
-        walk_away = max(benchmark, quoted * 0.98)
+        target = min(benchmark, quoted * 0.94) if benchmark is not None else quoted * 0.94
+        stretch = min(benchmark * 0.90, quoted * 0.88) if benchmark is not None else quoted * 0.88
     else:  # supplier_dominant
-        target = min(benchmark * 1.02, quoted * 0.97)
-        stretch = min(benchmark, quoted * 0.94)
-        walk_away = quoted * 1.02 if inp.switching_cost_level == "prohibitive" else quoted * 1.00
+        target = min(benchmark * 1.02, quoted * 0.97) if benchmark is not None else quoted * 0.97
+        stretch = min(benchmark, quoted * 0.94) if benchmark is not None else quoted * 0.94
+
+    # 2. Reservation price (walk-away). This is the ceiling the buyer should
+    # actually be willing to pay, not a fixed discount off the quote.
+    if alternative is not None:
+        walk_away = alternative
+        walk_away_basis = (
+            f"cost of the best qualified alternative supplier "
+            f"(${alternative:.2f}/unit, BATNA strength: {batna.batna_strength})"
+        )
+    elif benchmark is not None:
+        walk_away = benchmark
+        walk_away_basis = (
+            f"market benchmark (${benchmark:.2f}/unit); no qualified alternative "
+            "price was supplied"
+        )
+    else:
+        walk_away = quoted
+        walk_away_basis = (
+            f"current quote (${quoted:.2f}/unit); neither a benchmark nor a "
+            "qualified alternative was supplied"
+        )
+
+    # 3. Enforce a logically ordered band.
+    target = min(target, walk_away)
+    stretch = min(stretch, target)
 
     target = round(target, 2)
     stretch = round(stretch, 2)
     walk_away = round(walk_away, 2)
 
-    total_target_savings = round((quoted - target) * inp.annual_volume, 2)
+    if quoted > walk_away:
+        quote_vs_walk_away = "above_walk_away"
+        recommendation = (
+            f"Reject the current quote of ${quoted:.2f}/unit: it exceeds the "
+            f"buyer's reservation price of ${walk_away:.2f}/unit "
+            f"({walk_away_basis}). Counter at the target of ${target:.2f}/unit "
+            f"and sign only at or below ${walk_away:.2f}. If the supplier will "
+            "not move below the reservation price, execute the alternative "
+            "rather than accepting this quote."
+        )
+    else:
+        quote_vs_walk_away = "at_or_below_walk_away"
+        recommendation = (
+            f"The current quote of ${quoted:.2f}/unit is within the buyer's "
+            f"reservation price of ${walk_away:.2f}/unit ({walk_away_basis}), "
+            f"but above the target of ${target:.2f}/unit. It is acceptable to "
+            "sign at or below the reservation price; continue negotiating "
+            "toward the target and do not concede above the reservation price."
+        )
+
+    if inp.annual_volume > 0:
+        total_target_savings = round((quoted - target) * inp.annual_volume, 2)
+    else:
+        # The per-unit band is still valid without volume, but a savings figure
+        # would be invented. Say it was not calculated instead.
+        total_target_savings = 0.0
+        recommendation = (
+            f"{recommendation} Annual volume was not supplied, so total savings "
+            "were not calculated."
+        )
 
     # Non-price objectives
     non_price = [
@@ -308,6 +421,9 @@ def compute_target_pricing_and_objectives(
         total_target_savings_usd=max(0.0, total_target_savings),
         target_payment_terms_days=inp.target_payment_terms_days,
         non_price_objectives=non_price,
+        walk_away_basis=walk_away_basis,
+        quote_vs_walk_away=quote_vs_walk_away,
+        recommendation=recommendation,
     )
 
 
@@ -420,6 +536,7 @@ def generate_negotiation_strategy(inp: NegotiationInput) -> NegotiationStrategyP
     """
     Formulate a complete, data-driven negotiation strategy plan for a single supplier.
     """
+    validate_negotiation_input(inp)
     leverage = evaluate_leverage(inp)
     batna = evaluate_batna(inp)
     objectives = compute_target_pricing_and_objectives(inp, leverage, batna)
@@ -427,13 +544,16 @@ def generate_negotiation_strategy(inp: NegotiationInput) -> NegotiationStrategyP
     concessions = generate_concession_plan(leverage)
     priority_matrix = build_priority_matrix(inp)
 
-    # Opening Move Determination
+    # Opening Move Determination. The reservation-price check comes first: an
+    # opening anchored below the buyer's own ceiling is not useful if the quote
+    # already exceeds it and the plan has not said so.
     if leverage.net_leverage == "buyer_dominant":
         opening_move = f"Open negotiation aggressively at stretch target price ${objectives.stretch_target_price:.2f}/unit. Emphasize competitive alternative offers."
     elif leverage.net_leverage == "balanced":
         opening_move = f"Open negotiation at benchmark target price ${objectives.target_unit_price:.2f}/unit. Focus on total cost structure and volume commitments."
     else:
         opening_move = f"Open negotiation collaboratively around pricing target ${objectives.target_unit_price:.2f}/unit. Emphasize long-term contract stability and demand predictability."
+    opening_move = f"{opening_move} {objectives.recommendation}"
 
     return NegotiationStrategyPlan(
         supplier_id=inp.supplier_id,
@@ -464,6 +584,8 @@ def compare_negotiation_strategies(inputs: list[NegotiationInput]) -> Negotiatio
             "target_unit_price": plan.objectives.target_unit_price,
             "stretch_target_price": plan.objectives.stretch_target_price,
             "walk_away_price": plan.objectives.walk_away_price,
+            "walk_away_basis": plan.objectives.walk_away_basis,
+            "quote_vs_walk_away": plan.objectives.quote_vs_walk_away,
             "target_savings_usd": plan.objectives.total_target_savings_usd,
             "batna_strength": plan.batna.batna_strength,
         })

@@ -1,3 +1,5 @@
+import { saveLocalHistory } from "./localHistory";
+
 /**
  * Where the API lives.
  *
@@ -151,7 +153,21 @@ export async function evaluateSupplier(
     throw new Error(`API Error (${response.status}): ${errorText}`);
   }
 
-  return response.json();
+  const data: SupplierEvaluationResponse = await response.json();
+  saveLocalHistory({
+    workflow: "supplier-evaluation",
+    title:
+      data.profile?.supplier_name || supplierData?.supplier_name || "Supplier evaluation",
+    detail: `Composite ${data.scorecard?.composite_score ?? "n/a"}/100 · ${
+      data.scorecard?.recommendation_tier ?? "unrated"
+    }`,
+    execution_path: (data as any)._meta?.execution_path,
+    metrics: {
+      composite_score: data.scorecard?.composite_score ?? 0,
+      data_completeness_pct: data.profile?.data_completeness_pct ?? 0,
+    },
+  });
+  return data;
 }
 
 /**
@@ -177,7 +193,17 @@ export async function evaluateRfq(
     throw new Error(`API Error (${response.status}): ${errorText}`);
   }
 
-  return response.json();
+  const data = await response.json();
+  saveLocalHistory({
+    workflow: "rfq-analysis",
+    title: rfqData?.rfq_id || rfqData?.title || "RFQ analysis",
+    detail: `${data.total_quotes_analyzed ?? quotes.length} quotes · best ${
+      data.best_overall_supplier ?? "n/a"
+    }`,
+    execution_path: data._meta?.execution_path,
+    metrics: { quote_count: data.total_quotes_analyzed ?? quotes.length },
+  });
+  return data;
 }
 
 /**
@@ -201,7 +227,15 @@ export async function assessRisk(
     throw new Error(`API Error (${response.status}): ${errorText}`);
   }
 
-  return response.json();
+  const data = await response.json();
+  saveLocalHistory({
+    workflow: "risk-assessment",
+    title: `${data.assessments?.length ?? suppliers.length} suppliers assessed`,
+    detail: `Highest risk: ${data.highest_risk_supplier ?? "n/a"}`,
+    execution_path: data._meta?.execution_path,
+    metrics: { supplier_count: data.assessments?.length ?? suppliers.length },
+  });
+  return data;
 }
 
 export interface NegotiationStrategyResponse {
@@ -223,6 +257,9 @@ export interface NegotiationStrategyResponse {
     target_unit_price: number;
     stretch_target_price: number;
     walk_away_price: number;
+    walk_away_basis?: string;
+    quote_vs_walk_away?: "above_walk_away" | "at_or_below_walk_away";
+    recommendation?: string;
     total_target_savings_usd: number;
     target_payment_terms_days: number;
     non_price_objectives: string[];
@@ -259,7 +296,20 @@ export async function generateNegotiationStrategy(
     throw new Error(`API Error (${response.status}): ${errorText}`);
   }
 
-  return response.json();
+  const data: NegotiationStrategyResponse = await response.json();
+  saveLocalHistory({
+    workflow: "negotiation-strategy",
+    title: data.supplier_name || "Negotiation strategy",
+    detail: `Target $${data.objectives?.target_unit_price ?? "n/a"} · walk-away $${
+      data.objectives?.walk_away_price ?? "n/a"
+    }`,
+    execution_path: (data as any)._meta?.execution_path,
+    metrics: {
+      target_unit_price: data.objectives?.target_unit_price ?? 0,
+      walk_away_price: data.objectives?.walk_away_price ?? 0,
+    },
+  });
+  return data;
 }
 
 /**
@@ -285,7 +335,19 @@ export async function generateProcurementRecommendation(
     throw new Error(`API Error (${response.status}): ${errorText}`);
   }
 
-  return response.json();
+  const data = await response.json();
+  saveLocalHistory({
+    workflow: "procurement-recommendation",
+    title: data.recommendation?.recommended_winner_name || "Award recommendation",
+    detail: `${data.recommendation?.award_type ?? "Recommendation"} · ${
+      data.recommendation?.recommended_winner_name ?? "no winner"
+    }`,
+    execution_path: data._meta?.execution_path,
+    metrics: {
+      contract_value_usd: data.recommendation?.contract_value_usd ?? 0,
+    },
+  });
+  return data;
 }
 
 export interface ChatResponse {

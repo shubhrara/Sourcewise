@@ -356,18 +356,32 @@ def test_catalogue_lookup_counts_matched_suppliers(api_client, monkeypatch):
 
 def test_history_returns_persisted_tool_calls(api_client, monkeypatch):
     """D-05: history list and detail must expose the stored tool provenance."""
+    complete_supplier = {
+        "supplier_id": "SUP-001",
+        "supplier_name": "TechSemi Solutions",
+        "financial_risk": 2.0,
+        "operational_risk": 3.0,
+        "geographic_risk": 1.5,
+        "political_risk": 1.2,
+        "supply_chain_risk": 2.5,
+        "esg_risk": 1.0,
+        "compliance_risk": 2.0,
+        "cybersecurity_risk": 3.0,
+        "business_continuity_risk": 2.0,
+        "natural_disaster_risk": 2.0,
+    }
     _stub_adk(
         monkeypatch,
         result={"assessments": []},
         tool="run_risk_comparison",
         calls=[
             {"agent": "SourceWise_Orchestrator", "tool": "transfer_to_agent", "args": {"agent_name": "Risk_Agent"}},
-            {"agent": "Risk_Agent", "tool": "run_risk_comparison", "args": {"suppliers": [{"supplier_id": "SUP-001"}]}},
+            {"agent": "Risk_Agent", "tool": "run_risk_comparison", "args": {"suppliers": [complete_supplier]}},
         ],
     )
 
     response = api_client.post(
-        "/api/risk-assessment", json={"suppliers": [{"supplier_id": "SUP-001"}]}
+        "/api/risk-assessment", json={"suppliers": [complete_supplier]}
     )
     assert response.status_code == 200, response.text
     run_id = response.json()["_meta"]["run_id"]
@@ -390,12 +404,27 @@ def test_history_returns_persisted_tool_calls(api_client, monkeypatch):
     ]
 
 
-def test_catalogue_lookup_fails_loudly_without_an_mcp_call(api_client):
-    # The default api_client stub produces no tool result at all.
-    response = api_client.post("/api/catalogue-lookup", json={"question": "Who is supplier 1?"})
+def test_catalogue_lookup_fails_loudly_when_both_paths_fail(api_client, monkeypatch):
+    """No ADK tool call and no reachable MCP fallback is a 503, not an answer."""
+    import backend.main as main
+    from backend.mcp_catalogue import CatalogueLookupError
+
+    async def unavailable(question, timeout=20.0):
+        raise CatalogueLookupError("The MCP catalogue session failed: no session")
+
+    monkeypatch.setattr(main, "lookup_from_catalogue", unavailable)
+
+    response = api_client.post(
+        "/api/catalogue-lookup", json={"question": "Who is supplier 1?"}
+    )
 
     assert response.status_code == 503
-    assert "did not read the supplier catalogue" in response.json()["detail"]
+    detail = response.json()["detail"]
+    assert detail["code"] == "catalogue_lookup_failed"
+    assert "No catalogue values were returned" in detail["message"]
+    assert "without invoking" in detail["adk_error"]
+    assert "no session" in detail["deterministic_error"]
+    assert "catalogue_data" not in response.json()
 
     # The failed attempt is still recorded, so the gap is auditable.
     runs = api_client.get("/api/history?limit=5").json()["runs"]

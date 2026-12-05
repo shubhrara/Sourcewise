@@ -521,10 +521,42 @@ def analyze_single_quote(rfq: RFQDocument, quote: SupplierQuote) -> SingleQuoteA
         reason = f"Quote is non-compliant with technical/certification requirements or has low score ({overall_score})."
     elif flags["ambiguities_present"] or commercial.price_variance_pct > 15.0 or overall_score < 75.0:
         tier = "Conditionally Qualified"
-        reason = f"Quote conditionally qualified ({overall_score}/100). Requires clarification on ambiguities or commercial negotiation."
+        variances: list[str] = []
+        if flags["price_exceeds_target"]:
+            variances.append(f"price {commercial.price_variance_pct:+.2f}% vs target")
+        if flags["lead_time_exceeds_target"]:
+            variances.append(
+                f"lead time {delivery.lead_time_variance_days:+d} days vs target"
+            )
+        if flags["ambiguities_present"]:
+            variances.append("quote ambiguities need clarification")
+        detail = f" Disclosed variances: {'; '.join(variances)}." if variances else ""
+        reason = (
+            f"Quote conditionally qualified ({overall_score}/100). "
+            "Requires clarification or commercial negotiation."
+            f"{detail}"
+        )
     else:
         tier = "Qualified"
-        reason = f"Quote fully qualified ({overall_score}/100) with strong commercial, technical, and delivery compliance."
+        # Do not describe a quote as fully compliant when a target was missed.
+        # The flags are the source of truth, so the reason reports them too.
+        variances = []
+        if flags["price_exceeds_target"]:
+            variances.append(f"price {commercial.price_variance_pct:+.2f}% vs target")
+        if flags["lead_time_exceeds_target"]:
+            variances.append(
+                f"lead time {delivery.lead_time_variance_days:+d} days vs target"
+            )
+        if variances:
+            reason = (
+                f"Quote qualified ({overall_score}/100): mandatory requirements "
+                f"met; disclosed variances: {'; '.join(variances)}."
+            )
+        else:
+            reason = (
+                f"Quote fully qualified ({overall_score}/100) with no price or "
+                "lead-time variance."
+            )
 
     return SingleQuoteAnalysis(
         supplier_id=quote.supplier_id,

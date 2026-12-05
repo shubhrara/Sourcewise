@@ -94,7 +94,29 @@ def _build_report_metadata(data: dict[str, Any]) -> ReportMetadata:
 
 
 def _build_consolidated_supplier(data: dict[str, Any]) -> ConsolidatedSupplierSummary:
-    """Convert a raw supplier summary dictionary into a typed ConsolidatedSupplierSummary."""
+    """Convert a raw supplier summary dictionary into a typed ConsolidatedSupplierSummary.
+
+    When the caller attaches the RFQ evaluation for a supplier, its tier and
+    breach flags are the authoritative compliance evidence. A hand-entered tier
+    that contradicts the evaluation is not allowed to outrank it.
+    """
+    evaluation = data.get("rfq_evaluation") or {}
+    commercial = evaluation.get("commercial_eval") or {}
+    delivery = evaluation.get("delivery_eval") or {}
+    flags = evaluation.get("flags") or data.get("rfq_flags") or {}
+
+    tier = (
+        evaluation.get("recommendation_tier")
+        or data.get("rfq_compliance_tier")
+        or "Not Evaluated"
+    )
+    if evaluation:
+        basis = "rfq_evaluation"
+    elif data.get("rfq_compliance_tier"):
+        basis = "caller_supplied"
+    else:
+        basis = "not_supplied"
+
     return ConsolidatedSupplierSummary(
         supplier_id=data.get("supplier_id", ""),
         supplier_name=data.get("supplier_name", ""),
@@ -104,10 +126,22 @@ def _build_consolidated_supplier(data: dict[str, Any]) -> ConsolidatedSupplierSu
         credit_rating=data.get("credit_rating", "NR"),
         scorecard_score=data.get("scorecard_score", 75.0),
         scorecard_label=data.get("scorecard_label", "Acceptable"),
-        rfq_unit_price=data.get("rfq_unit_price", 0.0),
-        rfq_total_cost=data.get("rfq_total_cost", 0.0),
-        rfq_lead_time_days=data.get("rfq_lead_time_days", 0),
-        rfq_compliance_tier=data.get("rfq_compliance_tier", "Qualified"),
+        rfq_unit_price=data.get("rfq_unit_price", commercial.get("unit_price", 0.0)),
+        rfq_total_cost=data.get("rfq_total_cost", commercial.get("total_cost", 0.0)),
+        rfq_lead_time_days=data.get(
+            "rfq_lead_time_days", delivery.get("quoted_lead_time_days", 0)
+        ),
+        rfq_compliance_tier=tier,
+        rfq_compliance_basis=basis,
+        rfq_price_variance_pct=data.get(
+            "rfq_price_variance_pct", commercial.get("price_variance_pct")
+        ),
+        rfq_lead_time_variance_days=data.get(
+            "rfq_lead_time_variance_days", delivery.get("lead_time_variance_days")
+        ),
+        rfq_flags=dict(flags),
+        rfq_target_unit_price=data.get("rfq_target_unit_price"),
+        rfq_target_lead_time_days=data.get("rfq_target_lead_time_days"),
         overall_risk_score=data.get("overall_risk_score", 30.0),
         overall_risk_rating=data.get("overall_risk_rating", "Medium"),
         max_risk_severity=data.get("max_risk_severity", "Medium"),
