@@ -136,8 +136,6 @@ async def _run_adk_once(
     # Imported lazily so that unit tests can import this module without booting
     # the full ADK dependency graph.
     from google.adk import Runner
-    from google.adk.artifacts import InMemoryArtifactService
-    from google.adk.sessions import InMemorySessionService
     from google.genai import types
 
     from agents.orchestrator_agent import orchestrator_agent

@@ -482,7 +482,7 @@ def generate_markdown_report(
     # 1. Executive Summary
     lines.append("## 1. Executive Summary & Sourcing Decision")
     lines.append("")
-    lines.append(f"### Sourcing Decision")
+    lines.append("### Sourcing Decision")
     lines.append(f"> **{recommendation.award_type}**  ")
     lines.append(f"> {recommendation.executive_summary_text}")
     lines.append("")

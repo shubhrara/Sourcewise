@@ -27,7 +27,7 @@ from agents.supplier_agent import (
     run_supplier_comparison,
 )
 from backend.main import app
-from conftest import SAMPLE_QUOTES, SAMPLE_SUPPLIER
+from conftest import SAMPLE_SUPPLIER
 
 RFQ_WITH_QUANTITY = {
     "rfq_id": "RFQ-QA-1",

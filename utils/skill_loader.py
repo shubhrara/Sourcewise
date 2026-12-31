@@ -5,7 +5,7 @@ This module is generic and intended to be used by any specialist agent.
 
 import re
 from pathlib import Path
-from typing import List, Tuple, Optional
+from typing import List, Tuple
 
 
 def parse_skill_frontmatter(skill_md_path: Path) -> Tuple[str, str]:
