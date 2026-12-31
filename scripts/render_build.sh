@@ -6,13 +6,14 @@
 #    so the build has to happen before the process starts.
 #
 # Node and npm are part of every Render native runtime, so no extra toolchain is
-# needed. `npm ci` is not usable: frontend_v2/package-lock.json is gitignored in
-# this repository, so there is no lockfile to install from on a fresh clone.
+# needed. `npm ci` installs the exact versions in frontend_v2/package-lock.json.
+# `--include=dev` is required: vite and typescript are devDependencies, and npm
+# skips those when NODE_ENV=production.
 set -euo pipefail
 
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 
 cd frontend_v2
-npm install --include=dev --no-audit --no-fund
+npm ci --include=dev --no-audit --no-fund
 npm run build
