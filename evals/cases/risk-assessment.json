@@ -1,0 +1,165 @@
+[
+  {
+    "id": "risk-assessment-1",
+    "workflow": "risk-assessment",
+    "why": "All ten scores are 2/10, so the weighted total is 20 and the rating is Low.",
+    "request": {
+      "suppliers": [
+        {
+          "supplier_id": "S1",
+          "supplier_name": "Calm Parts",
+          "country": "India",
+          "financial_risk": 2.0,
+          "operational_risk": 2.0,
+          "geographic_risk": 2.0,
+          "political_risk": 2.0,
+          "supply_chain_risk": 2.0,
+          "esg_risk": 2.0,
+          "compliance_risk": 2.0,
+          "cybersecurity_risk": 2.0,
+          "business_continuity_risk": 2.0,
+          "natural_disaster_risk": 2.0
+        }
+      ]
+    },
+    "expected": {
+      "assessments.0.overall_risk_score": 20.0,
+      "assessments.0.overall_risk_rating": "Low",
+      "assessments.0.max_severity": "Low"
+    }
+  },
+  {
+    "id": "risk-assessment-2",
+    "workflow": "risk-assessment",
+    "why": "All ten scores are 10/10, so the total is 100 and everything is Critical.",
+    "request": {
+      "suppliers": [
+        {
+          "supplier_id": "S1",
+          "supplier_name": "Danger Parts",
+          "country": "India",
+          "financial_risk": 10.0,
+          "operational_risk": 10.0,
+          "geographic_risk": 10.0,
+          "political_risk": 10.0,
+          "supply_chain_risk": 10.0,
+          "esg_risk": 10.0,
+          "compliance_risk": 10.0,
+          "cybersecurity_risk": 10.0,
+          "business_continuity_risk": 10.0,
+          "natural_disaster_risk": 10.0
+        }
+      ]
+    },
+    "expected": {
+      "assessments.0.overall_risk_score": 100.0,
+      "assessments.0.overall_risk_rating": "Critical",
+      "assessments.0.max_severity": "Critical"
+    }
+  },
+  {
+    "id": "risk-assessment-3",
+    "workflow": "risk-assessment",
+    "why": "12 + 9 + 3 + 4 + 5 + 1 + 10.5 + 3 + 5 + 0.5 = 53.0, which is High.",
+    "request": {
+      "suppliers": [
+        {
+          "supplier_id": "S1",
+          "supplier_name": "Mixed Parts",
+          "country": "India",
+          "financial_risk": 8.0,
+          "operational_risk": 6.0,
+          "geographic_risk": 3.0,
+          "political_risk": 4.0,
+          "supply_chain_risk": 5.0,
+          "esg_risk": 2.0,
+          "compliance_risk": 7.0,
+          "cybersecurity_risk": 6.0,
+          "business_continuity_risk": 5.0,
+          "natural_disaster_risk": 1.0
+        }
+      ]
+    },
+    "expected": {
+      "assessments.0.overall_risk_score": 53.0,
+      "assessments.0.overall_risk_rating": "High"
+    }
+  },
+  {
+    "id": "risk-assessment-4",
+    "workflow": "risk-assessment",
+    "why": "Worked out from raw signals: 40, 60, 30, 40, 85, 40, 45, 75, 80, 50 with the published weights = 53.5.",
+    "request": {
+      "suppliers": [
+        {
+          "supplier_id": "S1",
+          "supplier_name": "Raw Signals Ltd",
+          "country": "India",
+          "credit_rating": "BBB",
+          "years_in_business": 5,
+          "on_time_delivery_pct": 90.0,
+          "defect_rate_pct": 2.0,
+          "capacity_utilisation_pct": 95.0,
+          "geographic_risk_score": 3.0,
+          "geopolitical_index": 4.0,
+          "single_source": true,
+          "esg_score": 60.0,
+          "regulatory_violations_3y": 1,
+          "has_cyber_cert": false,
+          "has_bcp_plan": false,
+          "natural_disaster_exposure_score": 5.0
+        }
+      ]
+    },
+    "expected": {
+      "assessments.0.overall_risk_score": 53.5,
+      "assessments.0.overall_risk_rating": "High",
+      "assessments.0.dimension_risks.operational_risk.risk_score": 60.0
+    }
+  },
+  {
+    "id": "risk-assessment-5",
+    "workflow": "risk-assessment",
+    "why": "The riskier supplier is sent first, but the safer one (10) must rank above it (60).",
+    "request": {
+      "suppliers": [
+        {
+          "supplier_id": "S2",
+          "supplier_name": "Risky Parts",
+          "country": "India",
+          "financial_risk": 6.0,
+          "operational_risk": 6.0,
+          "geographic_risk": 6.0,
+          "political_risk": 6.0,
+          "supply_chain_risk": 6.0,
+          "esg_risk": 6.0,
+          "compliance_risk": 6.0,
+          "cybersecurity_risk": 6.0,
+          "business_continuity_risk": 6.0,
+          "natural_disaster_risk": 6.0
+        },
+        {
+          "supplier_id": "S1",
+          "supplier_name": "Safe Parts",
+          "country": "India",
+          "financial_risk": 1.0,
+          "operational_risk": 1.0,
+          "geographic_risk": 1.0,
+          "political_risk": 1.0,
+          "supply_chain_risk": 1.0,
+          "esg_risk": 1.0,
+          "compliance_risk": 1.0,
+          "cybersecurity_risk": 1.0,
+          "business_continuity_risk": 1.0,
+          "natural_disaster_risk": 1.0
+        }
+      ]
+    },
+    "expected": {
+      "lowest_risk_supplier": "Safe Parts",
+      "highest_risk_supplier": "Risky Parts",
+      "rankings.0.overall_risk_score": 10.0,
+      "rankings.1.overall_risk_rating": "High"
+    }
+  }
+]

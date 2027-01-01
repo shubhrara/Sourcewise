@@ -33,6 +33,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Optional
 
+from backend.arg_check import ARGS_CHANGED, ExpectedArgs, args_match
 from backend.config import settings
 
 logger = logging.getLogger("sourcewise.llm_runner")
@@ -59,6 +60,9 @@ class ExecutionMeta:
     # in order. This is evidence, not decoration: it is what makes a "no tool
     # result" outcome diagnosable instead of invisible.
     tool_calls: list[dict[str, Any]] = field(default_factory=list)
+    # Whether the model passed the user's data to the tool unchanged. None means
+    # the check did not run, because no accepted tool result came back.
+    args_match: Optional[bool] = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -68,6 +72,7 @@ class ExecutionMeta:
             "llm_error": self.llm_error,
             "duration_ms": self.duration_ms,
             "tool_calls": self.tool_calls,
+            "args_match": self.args_match,
         }
 
 
@@ -208,6 +213,7 @@ async def run_workflow(
     tool_names: tuple[str, ...],
     fallback: Callable[[], dict[str, Any]],
     workflow: str = "unknown",
+    expected_args: Optional[ExpectedArgs] = None,
 ) -> tuple[dict[str, Any], ExecutionMeta]:
     """Run an ADK workflow, falling back to deterministic skills if needed.
 
@@ -219,6 +225,8 @@ async def run_workflow(
             intended tool (``run_supplier_comparison``).
         fallback: Zero-argument callable producing the deterministic result.
         workflow: Workflow label used for logging and persistence.
+        expected_args: The data the user submitted. When given, a tool result is
+            accepted only if the model passed exactly this data to the tool.
 
     Returns:
         ``(result, meta)``. ``meta.execution_path`` records which path served
@@ -240,6 +248,17 @@ async def run_workflow(
             result, agent_path, tool_calls = await _run_adk_once(prompt, tool_names)
             meta.agent_path = agent_path
             meta.tool_calls = tool_calls
+            if result is not None and expected_args is not None:
+                meta.args_match = args_match(tool_calls, tool_names, expected_args)
+                if not meta.args_match:
+                    # The result was computed from data the user did not submit,
+                    # so it is discarded. The tool calls stay in the record.
+                    meta.llm_error = ARGS_CHANGED
+                    logger.warning(
+                        "[%s] model changed the tool arguments; using deterministic engine.",
+                        workflow,
+                    )
+                    break
             if result is not None:
                 meta.execution_path = "adk"
                 meta.duration_ms = int((time.monotonic() - started) * 1000)

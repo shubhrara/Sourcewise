@@ -1,0 +1,227 @@
+[
+  {
+    "id": "rfq-analysis-1",
+    "workflow": "rfq-analysis",
+    "why": "The quote meets every target exactly, so it scores 100.",
+    "request": {
+      "rfq_data": {
+        "rfq_id": "RFQ-1",
+        "title": "Brackets",
+        "buyer_name": "Buyer",
+        "target_unit_price": 10.0,
+        "target_lead_time_days": 30,
+        "target_payment_terms_days": 60,
+        "required_incoterms": "DDP",
+        "required_quantity": 1000,
+        "currency": "USD",
+        "required_certifications": [
+          "ISO 9001"
+        ]
+      },
+      "quotes": [
+        {
+          "quote_id": "Q-A",
+          "supplier_id": "A",
+          "supplier_name": "On Target",
+          "unit_price": 10.0,
+          "moq": 500,
+          "lead_time_days": 30,
+          "incoterms": "DDP",
+          "payment_terms_days": 60,
+          "currency": "USD",
+          "validity_days": 60,
+          "certifications_provided": [
+            "ISO 9001"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "rankings.0.overall_score": 100.0,
+      "rankings.0.recommendation_tier": "Qualified",
+      "evaluations.0.commercial_eval.total_cost": 10000.0
+    }
+  },
+  {
+    "id": "rfq-analysis-2",
+    "workflow": "rfq-analysis",
+    "why": "20% too expensive and 10 days late: 72 x 0.40 + 100 x 0.35 + 77.5 x 0.25 = 83.175. Over 15% above target is only conditional.",
+    "request": {
+      "rfq_data": {
+        "rfq_id": "RFQ-1",
+        "title": "Brackets",
+        "buyer_name": "Buyer",
+        "target_unit_price": 10.0,
+        "target_lead_time_days": 30,
+        "target_payment_terms_days": 60,
+        "required_incoterms": "DDP",
+        "required_quantity": 1000,
+        "currency": "USD",
+        "required_certifications": [
+          "ISO 9001"
+        ]
+      },
+      "quotes": [
+        {
+          "quote_id": "Q-A",
+          "supplier_id": "A",
+          "supplier_name": "Dear And Late",
+          "unit_price": 12.0,
+          "moq": 500,
+          "lead_time_days": 40,
+          "incoterms": "DDP",
+          "payment_terms_days": 60,
+          "currency": "USD",
+          "validity_days": 60,
+          "certifications_provided": [
+            "ISO 9001"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "rankings.0.overall_score": 83.175,
+      "rankings.0.price_variance_pct": 20.0,
+      "rankings.0.recommendation_tier": "Conditionally Qualified"
+    }
+  },
+  {
+    "id": "rfq-analysis-3",
+    "workflow": "rfq-analysis",
+    "why": "The required certificate is missing: technical drops to 50 and the quote is non-compliant.",
+    "request": {
+      "rfq_data": {
+        "rfq_id": "RFQ-1",
+        "title": "Brackets",
+        "buyer_name": "Buyer",
+        "target_unit_price": 10.0,
+        "target_lead_time_days": 30,
+        "target_payment_terms_days": 60,
+        "required_incoterms": "DDP",
+        "required_quantity": 1000,
+        "currency": "USD",
+        "required_certifications": [
+          "ISO 9001"
+        ]
+      },
+      "quotes": [
+        {
+          "quote_id": "Q-A",
+          "supplier_id": "A",
+          "supplier_name": "No Certificate",
+          "unit_price": 10.0,
+          "moq": 500,
+          "lead_time_days": 30,
+          "incoterms": "DDP",
+          "payment_terms_days": 60,
+          "currency": "USD",
+          "validity_days": 60,
+          "certifications_provided": []
+        }
+      ]
+    },
+    "expected": {
+      "rankings.0.overall_score": 82.5,
+      "rankings.0.recommendation_tier": "Non-Compliant"
+    }
+  },
+  {
+    "id": "rfq-analysis-4",
+    "workflow": "rfq-analysis",
+    "why": "The cheapest quote has no certificate, so the compliant quote must still win overall.",
+    "request": {
+      "rfq_data": {
+        "rfq_id": "RFQ-1",
+        "title": "Brackets",
+        "buyer_name": "Buyer",
+        "target_unit_price": 10.0,
+        "target_lead_time_days": 30,
+        "target_payment_terms_days": 60,
+        "required_incoterms": "DDP",
+        "required_quantity": 1000,
+        "currency": "USD",
+        "required_certifications": [
+          "ISO 9001"
+        ]
+      },
+      "quotes": [
+        {
+          "quote_id": "Q-A",
+          "supplier_id": "A",
+          "supplier_name": "Cheap Co",
+          "unit_price": 8.0,
+          "moq": 500,
+          "lead_time_days": 30,
+          "incoterms": "DDP",
+          "payment_terms_days": 60,
+          "currency": "USD",
+          "validity_days": 60,
+          "certifications_provided": []
+        },
+        {
+          "quote_id": "Q-B",
+          "supplier_id": "B",
+          "supplier_name": "Compliant Co",
+          "unit_price": 10.0,
+          "moq": 500,
+          "lead_time_days": 30,
+          "incoterms": "DDP",
+          "payment_terms_days": 60,
+          "currency": "USD",
+          "validity_days": 60,
+          "certifications_provided": [
+            "ISO 9001"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "best_overall_supplier": "Compliant Co",
+      "best_commercial_supplier": "Cheap Co",
+      "rankings.0.overall_score": 100.0,
+      "rankings.1.overall_score": 82.5
+    }
+  },
+  {
+    "id": "rfq-analysis-5",
+    "workflow": "rfq-analysis",
+    "why": "No payment terms were given. That field is mandatory, so a good score does not save the quote.",
+    "request": {
+      "rfq_data": {
+        "rfq_id": "RFQ-1",
+        "title": "Brackets",
+        "buyer_name": "Buyer",
+        "target_unit_price": 10.0,
+        "target_lead_time_days": 30,
+        "target_payment_terms_days": 60,
+        "required_incoterms": "DDP",
+        "required_quantity": 1000,
+        "currency": "USD",
+        "required_certifications": [
+          "ISO 9001"
+        ]
+      },
+      "quotes": [
+        {
+          "quote_id": "Q-A",
+          "supplier_id": "A",
+          "supplier_name": "Forgot Terms",
+          "unit_price": 10.0,
+          "moq": 500,
+          "lead_time_days": 30,
+          "incoterms": "DDP",
+          "payment_terms_days": 0,
+          "currency": "USD",
+          "validity_days": 60,
+          "certifications_provided": [
+            "ISO 9001"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "rankings.0.overall_score": 93.6,
+      "rankings.0.recommendation_tier": "Rejected"
+    }
+  }
+]

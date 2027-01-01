@@ -85,7 +85,9 @@ export function ExecutionBanner({ meta }: { meta?: ExecutionMeta | null }) {
 
       {!isAdk && meta.llm_error && (
         <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-          {meta.llm_error}
+          {meta.llm_error === "args_changed"
+            ? "The AI changed the data you submitted, so its result was thrown away. This result was calculated from your original data."
+            : meta.llm_error}
         </p>
       )}
     </div>

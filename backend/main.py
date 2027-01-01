@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
+import time
 from pathlib import Path
 from typing import Any, Optional
 
@@ -41,7 +42,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from backend import demo_datasets, documents, repository
+from backend import ai_summary, demo_datasets, documents, repository
+from backend.arg_check import ExpectedArgs
 from backend.config import API_KEY_EXEMPT_PATHS, ensure_provider_env, settings
 from backend.mcp_catalogue import (
     CATALOGUE_TOOLS,
@@ -56,7 +58,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("sourcewise-backend")
 
 # --- Deterministic skill engines (also registered as ADK agent tools) --------
-from agents.negotiation_agent import run_negotiation_strategy
+from agents.negotiation_agent import NegotiationData, run_negotiation_strategy
 from agents.recommendation_agent import run_procurement_report
 from agents.rfq_agent import run_rfq_comparison
 from agents.risk_agent import run_risk_comparison
@@ -196,12 +198,26 @@ async def _execute(
     tool_names: tuple[str, ...],
     fallback,
     request_payload: Any,
+    expected_args: ExpectedArgs,
 ) -> dict[str, Any]:
     """Run a workflow, persist it, and return the payload with provenance."""
     result, meta = await run_workflow(
-        prompt, tool_names=tool_names, fallback=fallback, workflow=workflow
+        prompt,
+        tool_names=tool_names,
+        fallback=fallback,
+        workflow=workflow,
+        expected_args=expected_args,
     )
+    summary_status = ai_summary.STATUS_NOT_RUN
+    if workflow in ai_summary.SUMMARY_WORKFLOWS:
+        summary = None
+        if meta.execution_path == "adk":
+            started = time.monotonic()
+            summary, summary_status = await ai_summary.write_summary(workflow, result)
+            meta.duration_ms += int((time.monotonic() - started) * 1000)
+        result = {**result, "ai_summary": summary}
     meta_dict = meta.as_dict()
+    meta_dict["ai_summary_status"] = summary_status
     run_id = repository.save_run(
         workflow=workflow,
         meta=meta_dict,
@@ -236,6 +252,10 @@ async def evaluate_supplier(request: SupplierEvaluationRequest) -> dict[str, Any
             supplier_data=request.supplier_data, category=request.category
         ),
         request_payload=request.model_dump(),
+        expected_args=ExpectedArgs(
+            {"supplier_data": request.supplier_data, "category": request.category},
+            defaults={"category": "general_commodities"},
+        ),
     )
 
 
@@ -257,6 +277,10 @@ async def compare_suppliers(request: SupplierComparisonRequest) -> dict[str, Any
             suppliers=request.suppliers, category=request.category
         ),
         request_payload=request.model_dump(),
+        expected_args=ExpectedArgs(
+            {"suppliers": request.suppliers, "category": request.category},
+            defaults={"category": "general_commodities"},
+        ),
     )
 
 
@@ -288,6 +312,9 @@ async def evaluate_rfq(request: RfqAnalysisRequest) -> dict[str, Any]:
             rfq_data=request.rfq_data, quotes=request.quotes
         ),
         request_payload=request.model_dump(),
+        expected_args=ExpectedArgs(
+            {"rfq_data": request.rfq_data, "quotes": request.quotes}
+        ),
     )
 
 
@@ -340,7 +367,14 @@ async def evaluate_risk(request: RiskAssessmentRequest) -> dict[str, Any]:
         tool_names=("run_risk_comparison",),
         fallback=lambda: validated,
         request_payload=request.model_dump(),
+        expected_args=ExpectedArgs({"suppliers": request.suppliers}),
     )
+
+
+def _normalise_negotiation_args(args: dict[str, Any]) -> dict[str, Any]:
+    """Fill in the tool's own defaults, so leaving one out is not a change."""
+    data = NegotiationData.model_validate(args["negotiation_data"])
+    return {**args, "negotiation_data": data.model_dump()}
 
 
 @app.post("/api/negotiation-strategy")
@@ -370,6 +404,10 @@ async def evaluate_negotiation(request: NegotiationStrategyRequest) -> dict[str,
         tool_names=("run_negotiation_strategy",),
         fallback=lambda: validated,
         request_payload=request.model_dump(),
+        expected_args=ExpectedArgs(
+            {"negotiation_data": request.negotiation_data},
+            normalise=_normalise_negotiation_args,
+        ),
     )
 
 
@@ -393,6 +431,9 @@ async def evaluate_procurement_recommendation(
             metadata=request.metadata, suppliers=request.suppliers
         ),
         request_payload=request.model_dump(),
+        expected_args=ExpectedArgs(
+            {"metadata": request.metadata, "suppliers": request.suppliers}
+        ),
     )
 
 

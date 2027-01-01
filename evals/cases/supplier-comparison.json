@@ -1,0 +1,175 @@
+[
+  {
+    "id": "supplier-comparison-1",
+    "workflow": "supplier-comparison",
+    "why": "A = 20 + 22.5 + 14 + 9 + 7.5 = 73. B has 90 everywhere, so B = 90 and wins.",
+    "request": {
+      "suppliers": [
+        {
+          "supplier_id": "A",
+          "supplier_name": "Alpha",
+          "scores": {
+            "quality": 80.0,
+            "delivery": 90.0,
+            "capacity": 70.0,
+            "financial": 60.0,
+            "compliance": 50.0
+          }
+        },
+        {
+          "supplier_id": "B",
+          "supplier_name": "Beta",
+          "scores": {
+            "quality": 90.0,
+            "delivery": 90.0,
+            "capacity": 90.0,
+            "financial": 90.0,
+            "compliance": 90.0
+          }
+        }
+      ]
+    },
+    "expected": {
+      "rankings.0.supplier_name": "Beta",
+      "rankings.0.composite_score": 90.0,
+      "rankings.0.recommendation_tier": "Preferred Supplier",
+      "rankings.1.composite_score": 73.0,
+      "rankings.1.recommendation_tier": "Approved Supplier"
+    }
+  },
+  {
+    "id": "supplier-comparison-2",
+    "workflow": "supplier-comparison",
+    "why": "Critical components give quality 40% of the weight, so the quality leader wins 74 to 72.",
+    "request": {
+      "suppliers": [
+        {
+          "supplier_id": "A",
+          "supplier_name": "Quality First",
+          "scores": {
+            "quality": 95.0,
+            "delivery": 60.0,
+            "capacity": 60.0,
+            "financial": 60.0,
+            "compliance": 60.0
+          }
+        },
+        {
+          "supplier_id": "B",
+          "supplier_name": "Steady Supply",
+          "scores": {
+            "quality": 60.0,
+            "delivery": 80.0,
+            "capacity": 80.0,
+            "financial": 80.0,
+            "compliance": 80.0
+          }
+        }
+      ],
+      "category": "critical_components"
+    },
+    "expected": {
+      "rankings.0.supplier_name": "Quality First",
+      "rankings.0.composite_score": 74.0,
+      "rankings.1.composite_score": 72.0
+    }
+  },
+  {
+    "id": "supplier-comparison-3",
+    "workflow": "supplier-comparison",
+    "why": "The same two suppliers with general weights: now 75 beats 68.75.",
+    "request": {
+      "suppliers": [
+        {
+          "supplier_id": "A",
+          "supplier_name": "Quality First",
+          "scores": {
+            "quality": 95.0,
+            "delivery": 60.0,
+            "capacity": 60.0,
+            "financial": 60.0,
+            "compliance": 60.0
+          }
+        },
+        {
+          "supplier_id": "B",
+          "supplier_name": "Steady Supply",
+          "scores": {
+            "quality": 60.0,
+            "delivery": 80.0,
+            "capacity": 80.0,
+            "financial": 80.0,
+            "compliance": 80.0
+          }
+        }
+      ],
+      "category": "general_commodities"
+    },
+    "expected": {
+      "rankings.0.supplier_name": "Steady Supply",
+      "rankings.0.composite_score": 75.0,
+      "rankings.1.composite_score": 68.75
+    }
+  },
+  {
+    "id": "supplier-comparison-4",
+    "workflow": "supplier-comparison",
+    "why": "Both total 80. The tie goes to the supplier with the higher quality score.",
+    "request": {
+      "suppliers": [
+        {
+          "supplier_id": "A",
+          "supplier_name": "Fast Co",
+          "scores": {
+            "quality": 70.0,
+            "delivery": 90.0,
+            "capacity": 80.0,
+            "financial": 80.0,
+            "compliance": 80.0
+          }
+        },
+        {
+          "supplier_id": "B",
+          "supplier_name": "Even Co",
+          "scores": {
+            "quality": 80.0,
+            "delivery": 80.0,
+            "capacity": 80.0,
+            "financial": 80.0,
+            "compliance": 80.0
+          }
+        }
+      ]
+    },
+    "expected": {
+      "tie_breaker_applied": true,
+      "rankings.0.supplier_name": "Even Co",
+      "rankings.0.composite_score": 80.0,
+      "rankings.1.composite_score": 80.0
+    }
+  },
+  {
+    "id": "supplier-comparison-5",
+    "workflow": "supplier-comparison",
+    "why": "Every score is 30, below the 35 needed for a conditional approval.",
+    "request": {
+      "suppliers": [
+        {
+          "supplier_id": "A",
+          "supplier_name": "Weak Co",
+          "scores": {
+            "quality": 30.0,
+            "delivery": 30.0,
+            "capacity": 30.0,
+            "financial": 30.0,
+            "compliance": 30.0
+          }
+        }
+      ]
+    },
+    "expected": {
+      "rankings.0.composite_score": 30.0,
+      "rankings.0.recommendation_tier": "Do Not Approve"
+    }
+  }
+]

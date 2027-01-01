@@ -30,6 +30,8 @@ jobs:
       # SOURCEWISE_LLM_ENABLED=false: some tests check the AI path and need it on.
       - name: Test
         run: pytest -q --cov=backend --cov=skills --cov=agents
+      - name: Offline evaluation
+        run: python -m evals.run_offline
 
   frontend:
     runs-on: ubuntu-latest

@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { AnalysisButton } from "@/components/workflow/AnalysisButton";
 import { AnalysisLoading } from "@/components/workflow/AnalysisLoading";
 import { PromptBox } from "@/components/workflow/PromptBox";
+import { AiSummary } from "@/components/workflow/AiSummary";
 import { ResultSection } from "@/components/workflow/ResultSection";
 import { ResultsContainer } from "@/components/workflow/ResultsContainer";
 import { SectionHeader } from "@/components/workflow/SectionHeader";
@@ -34,6 +35,8 @@ import {
 } from "@/services/api";
 
 export interface ProcurementRecommendationResponse {
+  /** Written by the AI to explain the result. Null when there is none. */
+  ai_summary?: string | null;
   metadata: {
     report_id: string;
     title: string;
@@ -612,6 +615,7 @@ export function ProcurementRecommendationPage() {
             meta={(evaluationResult as { _meta?: any } | null)?._meta}
           >
             
+            <AiSummary text={evaluationResult.ai_summary} />
             <ResultSection title="Executive Award Summary" icon={Award} index={0}>
               <div className="space-y-4 text-sm leading-relaxed">
                 <div className="grid grid-cols-2 gap-4 rounded-xl bg-muted/30 p-4 border border-border text-center">

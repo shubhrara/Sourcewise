@@ -72,7 +72,7 @@ def test_adk_path_is_reported_when_tool_result_is_captured(api_client, monkeypat
                 {
                     "agent": "Supplier_Agent",
                     "tool": "run_combined_supplier_evaluation",
-                    "args": {"supplier_data": {"supplier_id": "SUP-001"}},
+                    "args": {"supplier_data": SAMPLE_SUPPLIER},
                 },
             ],
         )

@@ -1,0 +1,211 @@
+[
+  {
+    "id": "procurement-recommendation-1",
+    "workflow": "procurement-recommendation",
+    "why": "31.5 + 35 + 24 = 90.5 beats 28 + 24.5 + 21 = 73.5. The winner is low risk and compliant, so it is the sole award.",
+    "request": {
+      "metadata": {
+        "report_id": "PR-1",
+        "title": "Award",
+        "category": "Electronics",
+        "created_date": "2027-01-01"
+      },
+      "suppliers": [
+        {
+          "supplier_id": "B",
+          "supplier_name": "Backup Co",
+          "country": "India",
+          "scorecard_score": 80.0,
+          "rfq_compliance_tier": "Conditionally Qualified",
+          "overall_risk_score": 30.0,
+          "overall_risk_rating": "Medium",
+          "rfq_unit_price": 10.0,
+          "rfq_total_cost": 100000.0,
+          "rfq_lead_time_days": 30,
+          "negotiation_target_price": 9.0
+        },
+        {
+          "supplier_id": "A",
+          "supplier_name": "Best Co",
+          "country": "India",
+          "scorecard_score": 90.0,
+          "rfq_compliance_tier": "Qualified",
+          "overall_risk_score": 20.0,
+          "overall_risk_rating": "Low",
+          "rfq_unit_price": 10.0,
+          "rfq_total_cost": 100000.0,
+          "rfq_lead_time_days": 30,
+          "negotiation_target_price": 9.0
+        }
+      ]
+    },
+    "expected": {
+      "recommendation.recommended_winner_name": "Best Co",
+      "recommendation.award_type": "Sole Supplier Award",
+      "suppliers.0.synthesis_score": 90.5,
+      "suppliers.1.synthesis_score": 73.5,
+      "recommendation.approval_level_required": "Procurement Manager Approval Required"
+    }
+  },
+  {
+    "id": "procurement-recommendation-2",
+    "workflow": "procurement-recommendation",
+    "why": "The winner's risk is 45, and 40 or more means the order is split 80/20 with the backup.",
+    "request": {
+      "metadata": {
+        "report_id": "PR-1",
+        "title": "Award",
+        "category": "Electronics",
+        "created_date": "2027-01-01"
+      },
+      "suppliers": [
+        {
+          "supplier_id": "A",
+          "supplier_name": "Best Co",
+          "country": "India",
+          "scorecard_score": 90.0,
+          "rfq_compliance_tier": "Qualified",
+          "overall_risk_score": 45.0,
+          "overall_risk_rating": "Medium",
+          "rfq_unit_price": 10.0,
+          "rfq_total_cost": 100000.0,
+          "rfq_lead_time_days": 30,
+          "negotiation_target_price": 9.0
+        },
+        {
+          "supplier_id": "B",
+          "supplier_name": "Backup Co",
+          "country": "India",
+          "scorecard_score": 70.0,
+          "rfq_compliance_tier": "Qualified",
+          "overall_risk_score": 50.0,
+          "overall_risk_rating": "High",
+          "rfq_unit_price": 10.0,
+          "rfq_total_cost": 100000.0,
+          "rfq_lead_time_days": 30,
+          "negotiation_target_price": 9.0
+        }
+      ]
+    },
+    "expected": {
+      "recommendation.recommended_winner_name": "Best Co",
+      "recommendation.award_type": "Primary & Secondary Split Award",
+      "recommendation.primary_award_allocation_pct": 80.0,
+      "recommendation.secondary_award_allocation_pct": 20.0,
+      "suppliers.0.synthesis_score": 83.0
+    }
+  },
+  {
+    "id": "procurement-recommendation-3",
+    "workflow": "procurement-recommendation",
+    "why": "The only supplier is Critical risk, so nobody can win.",
+    "request": {
+      "metadata": {
+        "report_id": "PR-1",
+        "title": "Award",
+        "category": "Electronics",
+        "created_date": "2027-01-01"
+      },
+      "suppliers": [
+        {
+          "supplier_id": "A",
+          "supplier_name": "Danger Co",
+          "country": "India",
+          "scorecard_score": 95.0,
+          "rfq_compliance_tier": "Qualified",
+          "overall_risk_score": 80.0,
+          "overall_risk_rating": "Critical",
+          "rfq_unit_price": 10.0,
+          "rfq_total_cost": 100000.0,
+          "rfq_lead_time_days": 30,
+          "negotiation_target_price": 9.0
+        }
+      ]
+    },
+    "expected": {
+      "recommendation.recommended_winner_name": "None",
+      "recommendation.award_type": "Re-Bid Required",
+      "recommendation.primary_award_allocation_pct": 0.0
+    }
+  },
+  {
+    "id": "procurement-recommendation-4",
+    "workflow": "procurement-recommendation",
+    "why": "The best scorecard (92) loses because its risk is 60: 79.2 against 90.25.",
+    "request": {
+      "metadata": {
+        "report_id": "PR-1",
+        "title": "Award",
+        "category": "Electronics",
+        "created_date": "2027-01-01"
+      },
+      "suppliers": [
+        {
+          "supplier_id": "A",
+          "supplier_name": "High Score Co",
+          "country": "India",
+          "scorecard_score": 92.0,
+          "rfq_compliance_tier": "Qualified",
+          "overall_risk_score": 60.0,
+          "overall_risk_rating": "High",
+          "rfq_unit_price": 10.0,
+          "rfq_total_cost": 100000.0,
+          "rfq_lead_time_days": 30,
+          "negotiation_target_price": 9.0
+        },
+        {
+          "supplier_id": "B",
+          "supplier_name": "Low Risk Co",
+          "country": "India",
+          "scorecard_score": 85.0,
+          "rfq_compliance_tier": "Qualified",
+          "overall_risk_score": 15.0,
+          "overall_risk_rating": "Low",
+          "rfq_unit_price": 10.0,
+          "rfq_total_cost": 100000.0,
+          "rfq_lead_time_days": 30,
+          "negotiation_target_price": 9.0
+        }
+      ]
+    },
+    "expected": {
+      "recommendation.recommended_winner_name": "Low Risk Co",
+      "recommendation.scorecard_leader_name": "High Score Co",
+      "suppliers.0.synthesis_score": 90.25
+    }
+  },
+  {
+    "id": "procurement-recommendation-5",
+    "workflow": "procurement-recommendation",
+    "why": "The price is 10% over target, so the award is conditional. A 1.2M contract needs the executive committee.",
+    "request": {
+      "metadata": {
+        "report_id": "PR-1",
+        "title": "Award",
+        "category": "Electronics",
+        "created_date": "2027-01-01"
+      },
+      "suppliers": [
+        {
+          "supplier_id": "A",
+          "supplier_name": "Pricey Co",
+          "country": "India",
+          "scorecard_score": 90.0,
+          "rfq_compliance_tier": "Qualified",
+          "overall_risk_score": 20.0,
+          "overall_risk_rating": "Low",
+          "rfq_unit_price": 10.0,
+          "rfq_total_cost": 1200000.0,
+          "rfq_lead_time_days": 30,
+          "negotiation_target_price": 9.0,
+          "rfq_price_variance_pct": 10.0
+        }
+      ]
+    },
+    "expected": {
+      "recommendation.recommended_winner_name": "Pricey Co",
+      "recommendation.award_type": "Conditional Award",
+      "recommendation.approval_level_required": "Executive Committee / CPO Approval Required"
+    }
+  }
+]

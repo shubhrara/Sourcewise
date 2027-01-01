@@ -73,6 +73,22 @@ Every structured response carries `_meta.execution_path`:
 | `deterministic` | The orchestrator finished without invoking its analysis tool; the deterministic skill engine produced the payload. |
 | `deterministic_error` | The orchestrator raised (quota, timeout); the skill engine produced the payload. `_meta.llm_error` says why. |
 
+### What the AI adds, and how it is checked
+
+The Python engines produce every number. The model has two jobs: it chooses the
+specialist and tool, and for risk assessments and award recommendations it writes a
+short `ai_summary` explaining the result. Two checks keep it honest:
+
+- **Argument check.** The data the model passes to the tool must equal the data the
+  user submitted. If not, the result is thrown away, the Python engine runs on the
+  real data, and `_meta.llm_error` is `args_changed`.
+- **Number check.** Every number in `ai_summary` must appear in the facts taken from
+  the result. If one does not, the summary is removed (`ai_summary: null`). A wrong
+  claim written without digits would not be caught, so the UI labels the text as
+  AI-written.
+
+Measured results are in [`EVALS.md`](EVALS.md).
+
 The specialist tool and the fallback are **the same Python functions**, so both paths
 return identical structures — but which one ran is always reported to the client and
 rendered in the UI. The system does not present fallback output as AI orchestration.
@@ -148,6 +164,7 @@ Set `VITE_API_BASE_URL` in `frontend_v2/.env` if the API is not on `localhost:80
 | `SOURCEWISE_LLM_MAX_ATTEMPTS` | `2` | Attempts before falling back after a provider error. |
 | `SOURCEWISE_LLM_BACKOFF_SECONDS` | `6` | Linear backoff between attempts. |
 | `SOURCEWISE_LLM_TIMEOUT_SECONDS` | `180` | Hard cap on a single ADK run. |
+| `SOURCEWISE_AI_SUMMARY_TIMEOUT_SECONDS` | `75` | Time limit for the AI-written summary. After it, the result is returned without one. |
 | `SOURCEWISE_CORS_ORIGINS` | localhost:5173 / 4173 | Comma-separated allowed origins. |
 | `SOURCEWISE_HISTORY_LIMIT` | `50` | Default history page size. |
 | `PORT` | `8000` | API port. |
@@ -353,9 +370,10 @@ python -m pytest tests/ -q --junitxml=artifacts/verification/test_reports/pytest
 SOURCEWISE_LLM_ENABLED=false python -m uvicorn backend.main:app --port 8000 &
 python scripts/verify_live_api.py http://127.0.0.1:8000/api
 
-# 4. Controlled ADK suite: one request per workflow, stops on quota exhaustion
-SOURCEWISE_LLM_ENABLED=true python -m uvicorn backend.main:app --port 8000 &
-python scripts/verify_adk_suite.py http://127.0.0.1:8000/api --paced 6
+# 4. Evaluations: the offline one is free, the live one uses model quota
+python -m evals.run_offline
+SOURCEWISE_LLM_MAX_ATTEMPTS=1 python -m uvicorn backend.main:app --port 8000 &
+python -m evals.run_live
 
 # 5. Event-level agent trace for a single workflow
 python scripts/diagnose_orchestration.py risk|negotiation|recommendation|mcp
@@ -377,6 +395,7 @@ prompts/agents/  Versioned system prompts
 frontend_v2/     React SPA (current UI)
 data/            JSON datasets, catalogue CSVs, MCP markdown artefacts (SQLite file is generated)
 tests/           pytest suite
+evals/           30 hand-worked cases, offline and live evaluation scripts
 scripts/         Data generators, verification scripts, Render build/start scripts
 docs/            Architecture and deployment notes
 render.yaml      Render blueprint (single free service, no disk)
