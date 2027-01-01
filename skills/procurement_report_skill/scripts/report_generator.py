@@ -314,7 +314,15 @@ def synthesize_recommendation(
         sup.synthesis_score = round(_composite_score(sup), 3)
 
     # Synthesis score = 35% Scorecard + 35% RFQ Score (converted) + 30% (100 - Risk)
-    suppliers.sort(key=lambda sup: sup.synthesis_score, reverse=True)
+    # A supplier that may not be awarded goes last, whatever its score. Otherwise a
+    # disqualified supplier in first place hid valid ones and forced a re-bid.
+    suppliers.sort(
+        key=lambda sup: (
+            evaluate_supplier_decision(sup)[0] != "Disqualified",
+            sup.synthesis_score,
+        ),
+        reverse=True,
+    )
 
     # Update decision tags. A caller-supplied disqualification is preserved;
     # otherwise the decision is recomputed from the RFQ tier and risk.
@@ -372,9 +380,16 @@ def synthesize_recommendation(
 
     # State the ranking evidence instead of asserting a superlative. The claim
     # "top scorecard rating" is only true for rank 1.
+    disqualified = [s for s in suppliers if s.procurement_decision == "Disqualified"]
+    eligible = len(suppliers) - len(disqualified)
+    ranked_among = (
+        f"{eligible} eligible suppliers"
+        if disqualified and eligible
+        else f"{len(suppliers)}"
+    )
     ranking_text = (
         f"Composite award score {winner.synthesis_score:.2f}/100 ranks it 1 of "
-        f"{len(suppliers)} (35% scorecard, 35% RFQ compliance, 30% risk). "
+        f"{ranked_among} (35% scorecard, 35% RFQ compliance, 30% risk). "
     )
     if winner_is_scorecard_leader:
         ranking_text += (
@@ -382,6 +397,8 @@ def synthesize_recommendation(
         )
     else:
         reasons: list[str] = []
+        if scorecard_leader.procurement_decision == "Disqualified":
+            reasons.append(f"the disqualification of {scorecard_leader.supplier_name}")
         if winner.overall_risk_score < scorecard_leader.overall_risk_score:
             reasons.append(
                 f"its lower assessed risk ({winner.overall_risk_score:.1f} vs "
