@@ -301,7 +301,11 @@ def _build_throttled_litellm():
             window = window_for(self)
             # Reserve at least what the provider billed for the previous call:
             # the character estimate alone under-counted by ~20% in practice.
-            estimate = max(estimate_request_tokens(llm_request), window.peak_actual)
+            # A much smaller request (the AI summary) is not padded up to that
+            # size, or it would wait a minute for room it does not need.
+            estimate = estimate_request_tokens(llm_request)
+            if estimate * 2 >= window.peak_actual:
+                estimate = max(estimate, window.peak_actual)
             logger.info(
                 "Model request: ~%d tokens (window holds %d tokens / %d requests)",
                 estimate,

@@ -94,7 +94,8 @@ class FinalProcurementRecommendation:
     primary_award_allocation_pct: float     # e.g., 80.0%
     secondary_award_allocation_pct: float   # e.g., 20.0%
     contract_value_usd: float
-    projected_savings_usd: float
+    # None when the supplier data is not enough to work it out.
+    projected_savings_usd: float | None
     executive_summary_text: str
     approval_level_required: str
     action_items: list[str]
@@ -277,6 +278,19 @@ def _composite_score(sup: ConsolidatedSupplierSummary) -> float:
     )
 
 
+def _projected_savings(winner: ConsolidatedSupplierSummary) -> float | None:
+    """Money saved on the whole order if the target price is reached.
+
+    The number of units is the quoted total divided by the quoted unit price.
+    """
+    unit_price = winner.rfq_unit_price
+    target = winner.negotiation_target_price
+    if unit_price <= 0 or winner.rfq_total_cost <= 0 or target <= 0:
+        return None
+    units = winner.rfq_total_cost / unit_price
+    return round(max(0.0, unit_price - target) * units, 2)
+
+
 def synthesize_recommendation(
     metadata: ReportMetadata,
     suppliers: list[ConsolidatedSupplierSummary],
@@ -314,7 +328,15 @@ def synthesize_recommendation(
         sup.synthesis_score = round(_composite_score(sup), 3)
 
     # Synthesis score = 35% Scorecard + 35% RFQ Score (converted) + 30% (100 - Risk)
-    suppliers.sort(key=lambda sup: sup.synthesis_score, reverse=True)
+    # A supplier that may not be awarded goes last, whatever its score. Otherwise a
+    # disqualified supplier in first place hid valid ones and forced a re-bid.
+    suppliers.sort(
+        key=lambda sup: (
+            evaluate_supplier_decision(sup)[0] != "Disqualified",
+            sup.synthesis_score,
+        ),
+        reverse=True,
+    )
 
     # Update decision tags. A caller-supplied disqualification is preserved;
     # otherwise the decision is recomputed from the RFQ tier and risk.
@@ -372,9 +394,16 @@ def synthesize_recommendation(
 
     # State the ranking evidence instead of asserting a superlative. The claim
     # "top scorecard rating" is only true for rank 1.
+    disqualified = [s for s in suppliers if s.procurement_decision == "Disqualified"]
+    eligible = len(suppliers) - len(disqualified)
+    ranked_among = (
+        f"{eligible} eligible suppliers"
+        if disqualified and eligible
+        else f"{len(suppliers)}"
+    )
     ranking_text = (
         f"Composite award score {winner.synthesis_score:.2f}/100 ranks it 1 of "
-        f"{len(suppliers)} (35% scorecard, 35% RFQ compliance, 30% risk). "
+        f"{ranked_among} (35% scorecard, 35% RFQ compliance, 30% risk). "
     )
     if winner_is_scorecard_leader:
         ranking_text += (
@@ -382,6 +411,8 @@ def synthesize_recommendation(
         )
     else:
         reasons: list[str] = []
+        if scorecard_leader.procurement_decision == "Disqualified":
+            reasons.append(f"the disqualification of {scorecard_leader.supplier_name}")
         if winner.overall_risk_score < scorecard_leader.overall_risk_score:
             reasons.append(
                 f"its lower assessed risk ({winner.overall_risk_score:.1f} vs "
@@ -421,7 +452,7 @@ def synthesize_recommendation(
     summary_text = f"{summary_text} {ranking_text}"
 
     contract_val = winner.rfq_total_cost
-    savings = max(0.0, (winner.rfq_unit_price - winner.negotiation_target_price) * 1000.0)  # Estimated savings baseline
+    savings = _projected_savings(winner)
 
     action_items = [
         f"Initiate contract negotiations with {winner_name} at target price ${winner.negotiation_target_price:.2f}/unit.",
@@ -486,11 +517,13 @@ def generate_markdown_report(
     lines.append(f"> **{recommendation.award_type}**  ")
     lines.append(f"> {recommendation.executive_summary_text}")
     lines.append("")
+    savings = recommendation.projected_savings_usd
+    savings_text = "Not available" if savings is None else f"${savings:,.2f} USD"
     lines.append("| Decision Parameter | Value |")
     lines.append("| :--- | :--- |")
     lines.append(f"| **Primary Winner** | {recommendation.recommended_winner_name} ({recommendation.primary_award_allocation_pct:.0f}% Allocation) |")
     lines.append(f"| **Total Contract Value** | ${recommendation.contract_value_usd:,.2f} USD |")
-    lines.append(f"| **Projected Savings Target** | ${recommendation.projected_savings_usd:,.2f} USD |")
+    lines.append(f"| **Projected Savings Target** | {savings_text} |")
     lines.append(f"| **Required Approval Level** | {recommendation.approval_level_required} |")
     lines.append("")
     lines.append("---")

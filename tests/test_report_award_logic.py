@@ -335,3 +335,69 @@ def test_omitted_tier_is_not_treated_as_compliance():
     assert supplier["rfq_compliance_basis"] == "not_supplied"
     assert result["recommendation"]["award_type"] == "Conditional Award"
     assert "no full-compliance claim is made" in result["recommendation"]["executive_summary_text"]
+
+
+def _supplier(name, score, tier, risk, rating):
+    return {
+        "supplier_id": name,
+        "supplier_name": name,
+        "scorecard_score": score,
+        "rfq_compliance_tier": tier,
+        "overall_risk_score": risk,
+        "overall_risk_rating": rating,
+    }
+
+
+@pytest.mark.parametrize(
+    "tier,risk,rating",
+    [("Qualified", 70.0, "Critical"), ("Non-Compliant", 5.0, "Low")],
+)
+def test_a_disqualified_top_scorer_does_not_block_a_valid_supplier(tier, risk, rating):
+    blocked = _supplier("Blocked Co", 100.0, tier, risk, rating)
+    valid = _supplier("Valid Co", 72.0, "Conditionally Qualified", 35.0, "Medium")
+
+    result = run_procurement_report(METADATA, [blocked, valid])
+    recommendation = result["recommendation"]
+
+    assert recommendation["recommended_winner_name"] == "Valid Co"
+    assert recommendation["award_type"] == "Conditional Award"
+    assert recommendation["secondary_award_allocation_pct"] == 0.0
+    assert "1 of 1 eligible suppliers" in recommendation["executive_summary_text"]
+    assert "disqualification of Blocked Co" in recommendation["executive_summary_text"]
+    assert [s["procurement_decision"] for s in result["suppliers"]] == [
+        "Award Winner",
+        "Disqualified",
+    ]
+
+
+def test_all_disqualified_still_means_a_rebid():
+    suppliers = [
+        _supplier("A", 95.0, "Rejected", 10.0, "Low"),
+        _supplier("B", 90.0, "Qualified", 80.0, "Critical"),
+    ]
+    recommendation = run_procurement_report(METADATA, suppliers)["recommendation"]
+    assert recommendation["award_type"] == "Re-Bid Required"
+    assert recommendation["recommended_winner_name"] == "None"
+
+
+@pytest.mark.parametrize(
+    "changes,savings,text",
+    [
+        # 100,000 / 10 = 10,000 units, and each one saves 1.
+        ({}, 10_000.0, "$10,000.00 USD"),
+        ({"negotiation_target_price": 11.0}, 0.0, "$0.00 USD"),
+        ({"rfq_total_cost": 0}, None, "Not available"),
+        ({"negotiation_target_price": 0}, None, "Not available"),
+    ],
+)
+def test_projected_savings_cover_the_whole_order(changes, savings, text):
+    supplier = {
+        **_supplier("Only Co", 90.0, "Qualified", 20.0, "Low"),
+        "rfq_unit_price": 10.0,
+        "rfq_total_cost": 100_000.0,
+        "negotiation_target_price": 9.0,
+        **changes,
+    }
+    report = run_procurement_report({"report_id": "R", "title": "T", "category": "C"}, [supplier])
+    assert report["recommendation"]["projected_savings_usd"] == savings
+    assert f"| **Projected Savings Target** | {text} |" in report["markdown_content"]

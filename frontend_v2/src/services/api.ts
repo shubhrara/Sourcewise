@@ -380,6 +380,10 @@ export interface ExecutionMeta {
   run_id?: string;
   /** Function calls actually made during the run, in order. */
   tool_calls?: ToolCall[];
+  /** False when the model changed the submitted data and its result was discarded. */
+  args_match?: boolean | null;
+  /** ok, not_run, numbers_mismatch or error. */
+  ai_summary_status?: string;
 }
 
 export interface ComparisonRanking {

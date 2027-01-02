@@ -1,0 +1,141 @@
+[
+  {
+    "id": "negotiation-strategy-1",
+    "workflow": "negotiation-strategy",
+    "why": "Buyer power 80 against 15. Target is 90% of the quote, and the walk-away price is the alternative at 90.",
+    "request": {
+      "negotiation_data": {
+        "supplier_id": "S1",
+        "supplier_name": "Supplier One",
+        "quoted_unit_price": 100.0,
+        "benchmark_unit_price": 95.0,
+        "annual_volume": 1000,
+        "total_contract_value": 100000.0,
+        "market_structure": "competitive",
+        "switching_cost_level": "low",
+        "has_alternative_supplier": true,
+        "alternative_unit_price": 90.0
+      }
+    },
+    "expected": {
+      "leverage.net_leverage": "buyer_dominant",
+      "leverage.kraljic_quadrant": "Non-Critical",
+      "batna.batna_strength": "Strong",
+      "objectives.target_unit_price": 90.0,
+      "objectives.stretch_target_price": 85.0,
+      "objectives.walk_away_price": 90.0,
+      "objectives.total_target_savings_usd": 10000.0,
+      "objectives.quote_vs_walk_away": "above_walk_away"
+    }
+  },
+  {
+    "id": "negotiation-strategy-2",
+    "workflow": "negotiation-strategy",
+    "why": "A monopoly with no alternative: supplier power 100 against 20. The target cannot go above the 45 benchmark.",
+    "request": {
+      "negotiation_data": {
+        "supplier_id": "S1",
+        "supplier_name": "Supplier One",
+        "quoted_unit_price": 50.0,
+        "benchmark_unit_price": 45.0,
+        "annual_volume": 10000,
+        "total_contract_value": 500000.0,
+        "market_structure": "monopoly",
+        "switching_cost_level": "prohibitive",
+        "has_alternative_supplier": false,
+        "alternative_unit_price": 0.0
+      }
+    },
+    "expected": {
+      "leverage.net_leverage": "supplier_dominant",
+      "leverage.kraljic_quadrant": "Strategic",
+      "batna.batna_strength": "None",
+      "objectives.target_unit_price": 45.0,
+      "objectives.walk_away_price": 45.0,
+      "objectives.total_target_savings_usd": 50000.0
+    }
+  },
+  {
+    "id": "negotiation-strategy-3",
+    "workflow": "negotiation-strategy",
+    "why": "Power is 50 against 50. With no benchmark, the target is 94% of the quote.",
+    "request": {
+      "negotiation_data": {
+        "supplier_id": "S1",
+        "supplier_name": "Supplier One",
+        "quoted_unit_price": 20.0,
+        "benchmark_unit_price": 0.0,
+        "annual_volume": 5000,
+        "total_contract_value": 100000.0,
+        "market_structure": "oligopoly",
+        "switching_cost_level": "high",
+        "has_alternative_supplier": true,
+        "alternative_unit_price": 22.0
+      }
+    },
+    "expected": {
+      "leverage.net_leverage": "balanced",
+      "leverage.kraljic_quadrant": "Bottleneck",
+      "batna.batna_strength": "Weak",
+      "objectives.target_unit_price": 18.8,
+      "objectives.stretch_target_price": 17.6,
+      "objectives.walk_away_price": 22.0,
+      "objectives.total_target_savings_usd": 6000.0,
+      "objectives.quote_vs_walk_away": "at_or_below_walk_away"
+    }
+  },
+  {
+    "id": "negotiation-strategy-4",
+    "workflow": "negotiation-strategy",
+    "why": "Contract value is worked out as 10 x 100,000 = 1,000,000. Buyer power reaches 100.",
+    "request": {
+      "negotiation_data": {
+        "supplier_id": "S1",
+        "supplier_name": "Supplier One",
+        "quoted_unit_price": 10.0,
+        "benchmark_unit_price": 9.5,
+        "annual_volume": 100000,
+        "total_contract_value": 0.0,
+        "market_structure": "buyers_market",
+        "switching_cost_level": "low",
+        "has_alternative_supplier": true,
+        "alternative_unit_price": 10.4
+      }
+    },
+    "expected": {
+      "leverage.buyer_power_score": 100.0,
+      "leverage.kraljic_quadrant": "Leverage",
+      "batna.batna_strength": "Moderate",
+      "objectives.target_unit_price": 9.0,
+      "objectives.stretch_target_price": 8.5,
+      "objectives.walk_away_price": 10.4,
+      "objectives.total_target_savings_usd": 100000.0
+    }
+  },
+  {
+    "id": "negotiation-strategy-5",
+    "workflow": "negotiation-strategy",
+    "why": "No volume was given, so savings must stay 0 and not be invented.",
+    "request": {
+      "negotiation_data": {
+        "supplier_id": "S1",
+        "supplier_name": "Supplier One",
+        "quoted_unit_price": 30.0,
+        "benchmark_unit_price": 27.0,
+        "annual_volume": 0,
+        "total_contract_value": 0.0,
+        "market_structure": "competitive",
+        "switching_cost_level": "medium",
+        "has_alternative_supplier": false,
+        "alternative_unit_price": 0.0
+      }
+    },
+    "expected": {
+      "leverage.net_leverage": "balanced",
+      "objectives.target_unit_price": 27.0,
+      "objectives.stretch_target_price": 24.3,
+      "objectives.walk_away_price": 27.0,
+      "objectives.total_target_savings_usd": 0.0
+    }
+  }
+]

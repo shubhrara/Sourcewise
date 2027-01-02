@@ -1,0 +1,163 @@
+[
+  {
+    "id": "supplier-evaluation-1",
+    "workflow": "supplier-evaluation",
+    "why": "Best band in all five areas, so every score is 100.",
+    "request": {
+      "supplier_data": {
+        "supplier_id": "S1",
+        "supplier_name": "Star Co",
+        "on_time_delivery_pct": 98.0,
+        "avg_delay_days": 0.0,
+        "defect_rate_pct": 0.3,
+        "return_rate_pct": 0.0,
+        "quality_incidents_last_12m": 0,
+        "current_utilisation_pct": 60.0,
+        "credit_rating": "A",
+        "years_in_business": 20,
+        "annual_revenue_usd": 600000000.0,
+        "certifications": [
+          "ISO 9001",
+          "ISO 14001",
+          "ISO 27001",
+          "IATF 16949",
+          "ISO 45001"
+        ],
+        "regulatory_violations_last_3y": 0,
+        "export_control_compliant": true
+      }
+    },
+    "expected": {
+      "scorecard.composite_score": 100.0,
+      "scorecard.recommendation_tier": "Preferred Supplier"
+    }
+  },
+  {
+    "id": "supplier-evaluation-2",
+    "workflow": "supplier-evaluation",
+    "why": "Delivery 80-3=77, quality 80-5=75, capacity 80, financial 66.67, compliance 85. Weighted total 76.75.",
+    "request": {
+      "supplier_data": {
+        "supplier_id": "S1",
+        "supplier_name": "Middle Co",
+        "on_time_delivery_pct": 93.0,
+        "avg_delay_days": 3.0,
+        "defect_rate_pct": 1.0,
+        "return_rate_pct": 0.0,
+        "quality_incidents_last_12m": 1,
+        "current_utilisation_pct": 80.0,
+        "credit_rating": "BBB",
+        "years_in_business": 10,
+        "annual_revenue_usd": 50000000.0,
+        "certifications": [
+          "ISO 9001",
+          "ISO 14001"
+        ],
+        "regulatory_violations_last_3y": 0,
+        "export_control_compliant": false
+      }
+    },
+    "expected": {
+      "profile.scores.delivery": 77.0,
+      "profile.scores.quality": 75.0,
+      "profile.scores.capacity": 80.0,
+      "profile.scores.financial": 66.67,
+      "profile.scores.compliance": 85.0,
+      "scorecard.composite_score": 76.75,
+      "scorecard.recommendation_tier": "Approved Supplier"
+    }
+  },
+  {
+    "id": "supplier-evaluation-3",
+    "workflow": "supplier-evaluation",
+    "why": "Worst band everywhere. Penalties stop at their limits and quality stops at 0. Total 9.5.",
+    "request": {
+      "supplier_data": {
+        "supplier_id": "S1",
+        "supplier_name": "Poor Co",
+        "on_time_delivery_pct": 70.0,
+        "avg_delay_days": 20.0,
+        "defect_rate_pct": 6.0,
+        "return_rate_pct": 3.0,
+        "quality_incidents_last_12m": 5,
+        "current_utilisation_pct": 97.0,
+        "credit_rating": "D",
+        "years_in_business": 1,
+        "annual_revenue_usd": 500000.0,
+        "certifications": [],
+        "regulatory_violations_last_3y": 3,
+        "export_control_compliant": false
+      }
+    },
+    "expected": {
+      "profile.scores.delivery": 5.0,
+      "profile.scores.quality": 0.0,
+      "profile.scores.capacity": 20.0,
+      "scorecard.composite_score": 9.5,
+      "scorecard.recommendation_tier": "Do Not Approve"
+    }
+  },
+  {
+    "id": "supplier-evaluation-4",
+    "workflow": "supplier-evaluation",
+    "why": "Same supplier as case 2, but critical component weights change the total to 76.45.",
+    "request": {
+      "supplier_data": {
+        "supplier_id": "S1",
+        "supplier_name": "Middle Co",
+        "on_time_delivery_pct": 93.0,
+        "avg_delay_days": 3.0,
+        "defect_rate_pct": 1.0,
+        "return_rate_pct": 0.0,
+        "quality_incidents_last_12m": 1,
+        "current_utilisation_pct": 80.0,
+        "credit_rating": "BBB",
+        "years_in_business": 10,
+        "annual_revenue_usd": 50000000.0,
+        "certifications": [
+          "ISO 9001",
+          "ISO 14001"
+        ],
+        "regulatory_violations_last_3y": 0,
+        "export_control_compliant": false
+      },
+      "category": "critical_components"
+    },
+    "expected": {
+      "scorecard.composite_score": 76.45
+    }
+  },
+  {
+    "id": "supplier-evaluation-5",
+    "workflow": "supplier-evaluation",
+    "why": "Values exactly on a limit (97%, 0.5%, 70%, 15 years, 500M) get the better band. One certificate and one violation give compliance 60. Total 94.",
+    "request": {
+      "supplier_data": {
+        "supplier_id": "S1",
+        "supplier_name": "Edge Co",
+        "on_time_delivery_pct": 97.0,
+        "avg_delay_days": 0.0,
+        "defect_rate_pct": 0.5,
+        "return_rate_pct": 0.0,
+        "quality_incidents_last_12m": 0,
+        "current_utilisation_pct": 70.0,
+        "credit_rating": "A",
+        "years_in_business": 15,
+        "annual_revenue_usd": 500000000.0,
+        "certifications": [
+          "ISO 9001"
+        ],
+        "regulatory_violations_last_3y": 1,
+        "export_control_compliant": false
+      }
+    },
+    "expected": {
+      "profile.scores.delivery": 100.0,
+      "profile.scores.quality": 100.0,
+      "profile.scores.capacity": 100.0,
+      "profile.scores.financial": 100.0,
+      "profile.scores.compliance": 60.0,
+      "scorecard.composite_score": 94.0
+    }
+  }
+]

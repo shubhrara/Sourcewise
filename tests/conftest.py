@@ -116,6 +116,7 @@ def api_client(isolated_db, monkeypatch):
     invoking a specialist tool. That exercises the deterministic path without
     making network calls. Tests that need the ADK path override the stub.
     """
+    import backend.ai_summary as ai_summary
     import backend.llm_runner as llm_runner
     from backend.config import settings
 
@@ -125,6 +126,11 @@ def api_client(isolated_db, monkeypatch):
     monkeypatch.setattr(settings, "llm_max_attempts", 1)
     monkeypatch.setattr(settings, "llm_backoff_seconds", 0.0)
     monkeypatch.setattr(llm_runner, "_run_adk_once", no_tool_result)
+
+    async def no_summary(prompt):
+        raise RuntimeError("tests must not call a model")
+
+    monkeypatch.setattr(ai_summary, "_generate_text", no_summary)
 
     from fastapi.testclient import TestClient
 

@@ -48,6 +48,16 @@ STRUCTURED_ENDPOINTS = [
 
 ENDPOINT_IDS = [row[0] for row in STRUCTURED_ENDPOINTS]
 
+# The tool each workflow must call. Its arguments are the request body itself.
+WORKFLOW_TOOLS = {
+    "supplier-evaluation": "run_combined_supplier_evaluation",
+    "supplier-comparison": "run_supplier_comparison",
+    "rfq-analysis": "run_rfq_comparison",
+    "risk-assessment": "run_risk_comparison",
+    "negotiation-strategy": "run_negotiation_strategy",
+    "procurement-recommendation": "run_procurement_report",
+}
+
 
 def _stub_adk(monkeypatch, *, result, tool="run_something", calls=None):
     """Replace the ADK pass with a canned ``(result, agent_path, tool_calls)``."""
@@ -74,7 +84,11 @@ def test_adk_tool_payload_is_returned_verbatim_and_recorded(
     api_client, monkeypatch, workflow, path, payload
 ):
     marker = {"__served_by__": "adk-tool", "workflow": workflow}
-    _stub_adk(monkeypatch, result=marker)
+    _stub_adk(
+        monkeypatch,
+        result=marker,
+        calls=[{"agent": "Some_Agent", "tool": WORKFLOW_TOOLS[workflow], "args": payload}],
+    )
 
     response = api_client.post(path, json=payload)
 

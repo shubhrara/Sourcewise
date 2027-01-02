@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { AnalysisButton } from "@/components/workflow/AnalysisButton";
 import { AnalysisLoading } from "@/components/workflow/AnalysisLoading";
 import { PromptBox } from "@/components/workflow/PromptBox";
+import { AiSummary } from "@/components/workflow/AiSummary";
 import { ResultSection } from "@/components/workflow/ResultSection";
 import { ResultsContainer } from "@/components/workflow/ResultsContainer";
 import { SectionHeader } from "@/components/workflow/SectionHeader";
@@ -210,6 +211,7 @@ export function RiskAssessmentPage() {
             step={4}
             meta={(evaluationResult as { _meta?: any })?._meta}
           >
+            <AiSummary text={evaluationResult.ai_summary} />
             <ResultSection
               title="Executive Summary"
               icon={FileText}

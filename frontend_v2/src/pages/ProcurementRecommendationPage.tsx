@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { AnalysisButton } from "@/components/workflow/AnalysisButton";
 import { AnalysisLoading } from "@/components/workflow/AnalysisLoading";
 import { PromptBox } from "@/components/workflow/PromptBox";
+import { AiSummary } from "@/components/workflow/AiSummary";
 import { ResultSection } from "@/components/workflow/ResultSection";
 import { ResultsContainer } from "@/components/workflow/ResultsContainer";
 import { SectionHeader } from "@/components/workflow/SectionHeader";
@@ -34,6 +35,8 @@ import {
 } from "@/services/api";
 
 export interface ProcurementRecommendationResponse {
+  /** Written by the AI to explain the result. Null when there is none. */
+  ai_summary?: string | null;
   metadata: {
     report_id: string;
     title: string;
@@ -49,7 +52,8 @@ export interface ProcurementRecommendationResponse {
     primary_award_allocation_pct: number;
     secondary_award_allocation_pct: number;
     contract_value_usd: number;
-    projected_savings_usd: number;
+    /** Null when there is no order total or target price to work it out from. */
+    projected_savings_usd: number | null;
     executive_summary_text: string;
     approval_level_required: string;
     action_items: string[];
@@ -612,6 +616,7 @@ export function ProcurementRecommendationPage() {
             meta={(evaluationResult as { _meta?: any } | null)?._meta}
           >
             
+            <AiSummary text={evaluationResult.ai_summary} />
             <ResultSection title="Executive Award Summary" icon={Award} index={0}>
               <div className="space-y-4 text-sm leading-relaxed">
                 <div className="grid grid-cols-2 gap-4 rounded-xl bg-muted/30 p-4 border border-border text-center">
@@ -632,7 +637,7 @@ export function ProcurementRecommendationPage() {
                   </div>
                   <div>
                     <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Projected Savings</span>
-                    <span className="text-xl font-bold text-green-500">${evaluationResult.recommendation.projected_savings_usd.toLocaleString()}</span>
+                    <span className="text-xl font-bold text-green-500">{evaluationResult.recommendation.projected_savings_usd === null ? "Not available" : `$${evaluationResult.recommendation.projected_savings_usd.toLocaleString()}`}</span>
                   </div>
                 </div>
                 <p className="text-muted-foreground bg-primary/5 p-4 rounded-xl border border-primary/20 text-primary">

@@ -120,6 +120,12 @@ class Settings:
     llm_backoff_seconds: float = _env_float("SOURCEWISE_LLM_BACKOFF_SECONDS", 6.0)
     llm_timeout_seconds: float = _env_float("SOURCEWISE_LLM_TIMEOUT_SECONDS", 180.0)
 
+    # Time limit for the short AI-written explanation that follows a result. It
+    # allows for one full wait of Groq's one-minute token window.
+    ai_summary_timeout_seconds: float = _env_float(
+        "SOURCEWISE_AI_SUMMARY_TIMEOUT_SECONDS", 75.0
+    )
+
     # --- Groq token window -------------------------------------------------
     # Groq's free tier is 8,000 tokens per minute *and* 30 requests per minute.
     # One orchestrator turn costs ~6.5k tokens (instructions + specialist
