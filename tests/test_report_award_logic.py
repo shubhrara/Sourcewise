@@ -378,3 +378,26 @@ def test_all_disqualified_still_means_a_rebid():
     recommendation = run_procurement_report(METADATA, suppliers)["recommendation"]
     assert recommendation["award_type"] == "Re-Bid Required"
     assert recommendation["recommended_winner_name"] == "None"
+
+
+@pytest.mark.parametrize(
+    "changes,savings,text",
+    [
+        # 100,000 / 10 = 10,000 units, and each one saves 1.
+        ({}, 10_000.0, "$10,000.00 USD"),
+        ({"negotiation_target_price": 11.0}, 0.0, "$0.00 USD"),
+        ({"rfq_total_cost": 0}, None, "Not available"),
+        ({"negotiation_target_price": 0}, None, "Not available"),
+    ],
+)
+def test_projected_savings_cover_the_whole_order(changes, savings, text):
+    supplier = {
+        **_supplier("Only Co", 90.0, "Qualified", 20.0, "Low"),
+        "rfq_unit_price": 10.0,
+        "rfq_total_cost": 100_000.0,
+        "negotiation_target_price": 9.0,
+        **changes,
+    }
+    report = run_procurement_report({"report_id": "R", "title": "T", "category": "C"}, [supplier])
+    assert report["recommendation"]["projected_savings_usd"] == savings
+    assert f"| **Projected Savings Target** | {text} |" in report["markdown_content"]

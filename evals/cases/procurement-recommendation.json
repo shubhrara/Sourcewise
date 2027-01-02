@@ -2,7 +2,7 @@
   {
     "id": "procurement-recommendation-1",
     "workflow": "procurement-recommendation",
-    "why": "31.5 + 35 + 24 = 90.5 beats 28 + 24.5 + 21 = 73.5. The winner is low risk and compliant, so it is the sole award.",
+    "why": "31.5 + 35 + 24 = 90.5 beats 28 + 24.5 + 21 = 73.5. The winner is low risk and compliant, so it is the sole award. Savings: 100000 / 10 = 10000 units, times 10 - 9 = 1.",
     "request": {
       "metadata": {
         "report_id": "PR-1",
@@ -42,6 +42,7 @@
     "expected": {
       "recommendation.recommended_winner_name": "Best Co",
       "recommendation.award_type": "Sole Supplier Award",
+      "recommendation.projected_savings_usd": 10000.0,
       "suppliers.0.synthesis_score": 90.5,
       "suppliers.1.synthesis_score": 73.5,
       "recommendation.approval_level_required": "Procurement Manager Approval Required"

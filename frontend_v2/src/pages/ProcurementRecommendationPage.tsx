@@ -52,7 +52,8 @@ export interface ProcurementRecommendationResponse {
     primary_award_allocation_pct: number;
     secondary_award_allocation_pct: number;
     contract_value_usd: number;
-    projected_savings_usd: number;
+    /** Null when there is no order total or target price to work it out from. */
+    projected_savings_usd: number | null;
     executive_summary_text: string;
     approval_level_required: string;
     action_items: string[];
@@ -636,7 +637,7 @@ export function ProcurementRecommendationPage() {
                   </div>
                   <div>
                     <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Projected Savings</span>
-                    <span className="text-xl font-bold text-green-500">${evaluationResult.recommendation.projected_savings_usd.toLocaleString()}</span>
+                    <span className="text-xl font-bold text-green-500">{evaluationResult.recommendation.projected_savings_usd === null ? "Not available" : `$${evaluationResult.recommendation.projected_savings_usd.toLocaleString()}`}</span>
                   </div>
                 </div>
                 <p className="text-muted-foreground bg-primary/5 p-4 rounded-xl border border-primary/20 text-primary">
