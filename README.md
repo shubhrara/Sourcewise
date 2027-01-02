@@ -1,18 +1,25 @@
 # SourceWise — AI Procurement Analyst
 
+[![CI](https://github.com/shubhrara/sourcewise/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shubhrara/sourcewise/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Live demo: <https://sourcewise-zm5l.onrender.com>**
 
 > Running on Render's free tier — the first request after 15 minutes idle takes
 > roughly 30–60 s while the instance wakes.
 
-A multi-agent procurement analysis system built on **Google ADK**, with deterministic
-scoring engines, an **MCP** catalogue server, **Agent Skills**, a FastAPI service and a
-React front end.
+**The problem:** comparing suppliers, quotes and risks by hand is slow, and it is hard
+to explain later why one supplier won.<br>
+**What SourceWise does:** it turns supplier, RFQ, risk and negotiation data into
+scorecards, rankings, risk ratings and an award recommendation.<br>
+**The key design idea:** AI agents choose which tool to run, but plain Python does the
+scoring. If the AI fails, the same Python still runs, and `_meta.execution_path` in
+every structured response says which path produced the result.
 
-SourceWise takes a supplier, an RFQ package, a risk sheet or a negotiation brief and
-produces structured, auditable procurement output: weighted scorecards, quote
-comparison matrices, ten-dimension risk assessments, negotiation strategies and a
-consolidated award recommendation.
+Built with **Google ADK** agents, an **MCP** catalogue server, **Agent Skills**, a
+FastAPI service and a React front end.
+
+![Risk assessment page showing the lowest and highest risk supplier, a ranking and a heatmap](docs/images/risk-assessment.png)
 
 ---
 
@@ -72,13 +79,24 @@ rendered in the UI. The system does not present fallback output as AI orchestrat
 
 ---
 
+### Design decisions
+
+| Decision | Why |
+| --- | --- |
+| One orchestrator plus 5 specialist agents | Each specialist sees only its own prompt, tools and skills, so it has fewer ways to pick the wrong tool. |
+| A deterministic fallback | Free model quotas run out. The structured workflows still return a full result, labelled as fallback. |
+| SQLite on the free plan | It needs no second service and costs nothing. The catalogue is rebuilt from the CSVs on every boot; run history is lost on restart. |
+| `/api/chat` returns `503` when the model fails | There is no Python engine for free text, and an honest error is better than an invented answer. |
+
+---
+
 ## Stack
 
 - **Agents** — Google ADK 2.3.0 (`LlmAgent`, `Runner`, `transfer_to_agent`), `gemini-2.5-flash`
 - **Tools** — FastMCP 1.28 over stdio, 8 read-only catalogue tools
 - **Backend** — FastAPI, Pydantic v2, SQLite
 - **Frontend** — React 19, Vite 6, TypeScript, Tailwind, shadcn-style primitives
-- **Tests** — pytest (118 tests, including a real stdio MCP session, ADK/deterministic integration coverage, and document extraction)
+- **Tests** — pytest, including a real stdio MCP session, both execution paths, and document extraction
 
 ---
 
@@ -93,21 +111,23 @@ pip install -r requirements.txt
 
 cp .env.example .env               # then set GEMINI_API_KEY
 python backend/init_db.py          # seeds 60 suppliers / 193 products (first run only)
-python scripts/seed_mcp_data.py    # regenerates MCP supplier profiles + RFQ template
+python scripts/seed_mcp_data.py    # optional: rebuilds the committed MCP markdown files
 
 python -m uvicorn backend.main:app --reload --port 8000
 ```
 
 API docs: <http://localhost:8000/docs>
 
-The database and the MCP markdown artefacts are committed, so a fresh clone works
-without running either seeding script (they are idempotent and safe to re-run).
+`python backend/init_db.py` creates and seeds the database from `data/*.csv`. The
+database file is not in git, so run this once on a fresh clone. The MCP markdown files
+(`data/supplier_profiles/`, `data/rfq_templates/`) are committed, so
+`seed_mcp_data.py` is only needed to rebuild them. Both scripts are safe to re-run.
 
 ### 2. Frontend
 
 ```bash
 cd frontend_v2
-npm install
+npm ci             # installs the exact versions in package-lock.json
 npm run dev        # http://localhost:5173
 ```
 
@@ -124,7 +144,7 @@ Set `VITE_API_BASE_URL` in `frontend_v2/.env` if the API is not on `localhost:80
 | `GROQ_API_KEY` | – | Required when the provider is `groq`. Backend-only. |
 | `SOURCEWISE_MODEL` | provider default | Model id written the way its provider writes it: `gemini-2.5-flash` or `openai/gpt-oss-120b`. |
 | `SOURCEWISE_GROQ_TPM` / `_RPM` | `8000` / `30` | Groq free-tier pacing; the throttle spaces calls to fit the window. |
-| `SOURCEWISE_LLM_ENABLED` | `true` | `false` runs purely on deterministic engines — useful for demos and CI. |
+| `SOURCEWISE_LLM_ENABLED` | `true` | `false` runs purely on deterministic engines — useful for demos. Leave it unset when running the tests: they use fake model replies, and `false` makes 27 of them fail. |
 | `SOURCEWISE_LLM_MAX_ATTEMPTS` | `2` | Attempts before falling back after a provider error. |
 | `SOURCEWISE_LLM_BACKOFF_SECONDS` | `6` | Linear backoff between attempts. |
 | `SOURCEWISE_LLM_TIMEOUT_SECONDS` | `180` | Hard cap on a single ADK run. |
@@ -188,8 +208,6 @@ Every structured response is the workflow payload plus `_meta`:
 that called the **wrong** tool now reports `Tools it did call: run_risk_assessment`
 instead of looking identical to a run that called nothing.
 
-```json
-```
 
 ---
 
@@ -218,14 +236,14 @@ metrics.
 `skills/` holds seven skills, each with `SKILL.md` (YAML frontmatter + instructions),
 `references/`, `assets/` and a working `scripts/` engine:
 
-| Skill | Engine LOC |
+| Skill | Lines in `scripts/` (`wc -l skills/*/scripts/*.py`) |
 | --- | --- |
 | `supplier_profile_skill` | 1,913 |
-| `rfq_analysis_skill` | 608 |
-| `risk_assessment_skill` | 578 |
+| `rfq_analysis_skill` | 640 |
+| `risk_assessment_skill` | 993 |
 | `supplier_scoring_skill` | 514 |
-| `negotiation_strategy_skill` | 474 |
-| `procurement_report_skill` | 406 |
+| `negotiation_strategy_skill` | 629 |
+| `procurement_report_skill` | 622 |
 | `utils_skill` | 6 |
 
 Loading is progressive: `utils/skill_loader.py` injects only name + description into the
@@ -237,10 +255,23 @@ on demand. Each agent declares an allow-list; out-of-scope reads are refused.
 ## Tests
 
 ```bash
+pip install -r requirements.txt -r requirements-dev.txt
+python backend/init_db.py              # the MCP tests read the seeded database
+python scripts/generate_test_data.py   # sample PDFs/CSVs for the document tests
 pytest -q
 ```
 
-118 tests covering: the five skill engines, the catalogue mapping bridge, every API
+Coverage is 80% of `backend/`, `skills/` and `agents/`
+(`pytest -q --cov=backend --cov=skills --cov=agents`). GitHub Actions runs the lint
+(`ruff check .`), these tests, the front end build and a secret scan on every pull
+request: see [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+No API key or network is needed: model replies are faked in the tests. If you skip
+`generate_test_data.py`, the document tests are skipped. To count the tests, run
+`pytest --collect-only -q`. The latest recorded results are in
+[`docs/verification/RESULTS.md`](docs/verification/RESULTS.md).
+
+The tests cover: the five skill engines, the catalogue mapping bridge, every API
 endpoint and its validation and provenance metadata, persistence, quota/error handling,
 CORS scoping, API-key gating, document extraction (text-layer PDFs, CSV, corrupted and
 scanned PDFs rejected with explicit messages), a **real stdio MCP session** that calls all
@@ -293,7 +324,7 @@ hosted on Render's **free** plan.
 | File | Role |
 | --- | --- |
 | `render.yaml` | Blueprint: free plan, `singapore`, branch `main`, no disk, health check, Groq settings, `GROQ_API_KEY` as a dashboard secret |
-| `scripts/render_build.sh` | Python deps + `npm install --include=dev && npm run build` |
+| `scripts/render_build.sh` | Python deps + `npm ci --include=dev && npm run build` |
 | `scripts/render_start.sh` | `backend/init_db.py` (creates + seeds), then `uvicorn` on `$PORT` |
 
 To deploy: Render → **New** → **Blueprint** → this repository → **Apply**, and paste
@@ -306,13 +337,14 @@ Full rationale, verification steps and deployment-specific limitations:
 
 ## Verification & evidence
 
-Every artefact from the release verification sprint lives in `artifacts/verification/`
-(`evidence_index.md` is the map). To reproduce it:
+The latest results are in [`docs/verification/RESULTS.md`](docs/verification/RESULTS.md).
+These commands reproduce them. They write their output to `artifacts/`, which is not
+in git.
 
 ```bash
-# 1. Regenerate the synthetic fixtures (idempotent; refuses to delete anything it did
-#    not create, and never touches data/sourcewise.db or evaluation_runs)
-python scripts/generate_test_data.py --reset
+# 1. Regenerate the synthetic fixtures (safe to re-run; never touches
+#    data/sourcewise.db or evaluation_runs)
+python scripts/generate_test_data.py   # add --reset to delete them again
 
 # 2. Automated suite with machine-readable results
 python -m pytest tests/ -q --junitxml=artifacts/verification/test_reports/pytest_junit.xml
@@ -343,10 +375,9 @@ mcp_server/      FastMCP server, DB/FS services, catalogue mapping
 skills/          7 Agent Skills with working engines
 prompts/agents/  Versioned system prompts
 frontend_v2/     React SPA (current UI)
-frontend/        Legacy Streamlit UI (superseded, not part of the current flow)
-data/            JSON datasets, SQLite catalogue, MCP markdown artefacts
+data/            JSON datasets, catalogue CSVs, MCP markdown artefacts (SQLite file is generated)
 tests/           pytest suite
-scripts/         seed_mcp_data.py + Render build/start scripts
+scripts/         Data generators, verification scripts, Render build/start scripts
 docs/            Architecture and deployment notes
 render.yaml      Render blueprint (single free service, no disk)
 ```
@@ -359,8 +390,6 @@ render.yaml      Render blueprint (single free service, no disk)
   conversation continuity across requests is not implemented.
 - **`/api/chat` has no deterministic equivalent**, so an LLM failure returns `503`
   rather than fabricated prose. Structured workflows degrade instead.
-- **Legacy Streamlit UI (`frontend/`)** calls the agents in-process and bypasses the API.
-  It is retained for reference and is not wired into the current frontend.
 - **Authentication is optional and minimal by design.** There are no user accounts;
   the API binds to loopback and does not authenticate unless `SOURCEWISE_API_KEY` is
   set, at which point a single shared secret gates every `/api` route. That is
@@ -377,3 +406,7 @@ instead of silently producing an empty record.
 - **Session state is not shared across requests**, so a multi-agent pipeline
   (RFQ → Risk → Negotiation → Recommendation) is specified in the orchestrator prompt
   but is not demonstrated end-to-end; each workflow is verified independently.
+
+## License
+
+[MIT](LICENSE)

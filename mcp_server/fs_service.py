@@ -1,4 +1,3 @@
-import os
 from typing import Optional
 from mcp_server.config import SUPPLIER_PROFILES_DIR, RFQ_TEMPLATES_DIR
 

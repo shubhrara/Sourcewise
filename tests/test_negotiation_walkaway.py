@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import pytest
 
-from agents.negotiation_agent import run_negotiation_strategy
 from skills.negotiation_strategy_skill.scripts.negotiation_engine import (
     NegotiationInput,
     compare_negotiation_strategies,

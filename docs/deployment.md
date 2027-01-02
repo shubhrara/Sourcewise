@@ -26,13 +26,13 @@ truncates a run.
 | File | Role |
 | --- | --- |
 | `render.yaml` | Blueprint: one Python web service, **free** plan, `singapore`, branch `main`, no disk, health check `/api/health`, all non-secret environment variables, `GROQ_API_KEY` marked `sync: false`. |
-| `scripts/render_build.sh` | `pip install -r requirements.txt`, then `npm install --include=dev` and `npm run build` in `frontend_v2`. |
+| `scripts/render_build.sh` | `pip install -r requirements.txt`, then `npm ci --include=dev` and `npm run build` in `frontend_v2`. |
 | `scripts/render_start.sh` | `python backend/init_db.py` (creates + seeds SQLite), then `exec uvicorn backend.main:app --host 0.0.0.0 --port $PORT`. |
 
 Two decisions inside those scripts are deliberate:
 
-- **`npm install`, not `npm ci`.** `frontend_v2/package-lock.json` is gitignored in
-  this repository, so a fresh clone has no lockfile and `npm ci` fails by design.
+- **`npm ci`, not `npm install`.** `npm ci` installs the exact versions recorded in
+  the committed `frontend_v2/package-lock.json`, so every build gets the same packages.
 - **`--include=dev`.** `vite` and `typescript` live in `devDependencies`; omitting
   dev packages when `NODE_ENV=production` breaks the build.
 

@@ -146,7 +146,7 @@ Two corpora exist deliberately:
 - `data/*.json` — curated analytical datasets (20 suppliers, 10 RFQs, 50 quotes, 15
   contracts, 20 risk profiles, supplier history). Served read-only through
   `/api/demo-datasets` so the UI no longer ships its own copies.
-- `data/sourcewise.db` — operational catalogue (60 suppliers, 193 products, 60
+- `data/sourcewise.db` — built by `backend/init_db.py`, not committed; operational catalogue (60 suppliers, 193 products, 60
   certifications) read by the MCP server.
 
 ## 7. Persistence
@@ -242,4 +242,3 @@ day but only **8,000 tokens per minute**, which is why the Groq path is throttle
   and every workflow takes ~2 minutes. A paid tier removes the need for pacing.
 - Authentication is a single optional shared secret (`SOURCEWISE_API_KEY`), not a user
   system. The API binds to loopback by default and warns if bound wider without a key.
-- `frontend/` (Streamlit) remains as a legacy in-process UI.

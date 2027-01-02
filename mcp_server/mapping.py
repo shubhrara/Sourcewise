@@ -129,7 +129,6 @@ def _dimension_scores(
     certifications: list[str],
 ) -> dict[str, float]:
     """Build the five skill dimensions from the derived catalogue signals."""
-    stars = float(rating if rating is not None else 4.0)
     quality = _clamp(100.0 - defect_rate_pct * 8.0, 0.0, 100.0)
     financial = _clamp(float(trust_score or 50), 0.0, 100.0)
     capacity = _clamp(100.0 - utilisation + 30.0, 0.0, 100.0)

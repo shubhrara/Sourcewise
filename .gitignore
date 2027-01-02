@@ -24,7 +24,6 @@ env/
 
 # --- Node ------------------------------------------------------------------
 node_modules/
-package-lock.json
 
 # --- Databases -------------------------------------------------------------
 # Local runtime SQLite only. It is never committed: `python backend/init_db.py`

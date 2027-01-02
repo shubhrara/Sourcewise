@@ -1,0 +1,6 @@
+# Tools for testing and linting. Render does not install these.
+# Use together with the app packages:
+#   pip install -r requirements.txt -r requirements-dev.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.8

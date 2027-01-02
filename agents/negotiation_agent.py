@@ -151,7 +151,7 @@ def _build_negotiation_input(
     """Convert negotiation data into the typed NegotiationInput the skill takes.
 
     Accepts the validated model as well as a plain dict, so direct Python
-    callers (tests, Streamlit pages) keep working unchanged.
+    callers (tests) keep working unchanged.
     """
     parsed = _as_negotiation_data(data)
     return NegotiationInput(
